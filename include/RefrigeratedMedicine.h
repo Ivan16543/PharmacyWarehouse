@@ -1,16 +1,18 @@
 #pragma once
 #include "Medicine.h"
 
+struct RefrigeratedInfo {
+    std::string_view name, manuf, serie, exp, cat;
+    int packs, shelfLife;
+    double temp;
+};
+
 class RefrigeratedMedicine : public Medicine {
 private:
     int shelfLifeAfterOpening;
 
 public:
-    RefrigeratedMedicine(std::string_view n, std::string_view m, std::string_view s,
-                     std::string_view exp, int p, std::string_view cat, double temp,
-                     int shelfLife);
-                     
+    explicit RefrigeratedMedicine(const RefrigeratedInfo& info);
     void setShelfLifeAfterOpening(int days);
-    
     void printInfo() const override;
 };

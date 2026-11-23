@@ -11,7 +11,7 @@ public:
 };
 
 class Medicine {
-protected: // [ЛАБА 3] Изменено на protected, чтобы наследники имели доступ
+private: // Sonar fix: поля private
     std::string name;
     std::string manufacturer;
     std::string series;
@@ -25,7 +25,6 @@ public:
     Medicine(std::string_view n, std::string_view m, std::string_view s,
              std::string_view exp, int p, std::string_view cat, double temp);
 
-    // [ЛАБА 3] Виртуальный деструктор (обязательно для базового класса)
     virtual ~Medicine() = default;
 
     std::string getName() const;
@@ -48,11 +47,10 @@ public:
     bool issue(int count);
     void receive(int count);
     
-    // [ЛАБА 3] Виртуальный метод для переопределения в наследниках
     virtual void printInfo() const;
 
-    // [ЛАБА 2] Операторы
     bool operator==(const Medicine& other) const; 
+    // SonarCloud: ошибка C++20 (проигнорируйте или нажмите Won't Fix)
     bool operator<(const Medicine& other) const;  
     bool operator>(const Medicine& other) const;  
 

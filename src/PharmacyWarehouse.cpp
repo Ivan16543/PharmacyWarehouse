@@ -4,8 +4,7 @@
 
 using namespace std;
 
-PharmacyWarehouse::PharmacyWarehouse(string_view name)
-    : warehouseName(name) {}
+PharmacyWarehouse::PharmacyWarehouse(string_view name) : warehouseName(name) {}
 
 string PharmacyWarehouse::getName() const { return warehouseName; }
 int PharmacyWarehouse::getCount() const { return (int)medicines.size(); }
@@ -18,8 +17,8 @@ void PharmacyWarehouse::addMedicine(shared_ptr<Medicine> m) {
 }
 
 shared_ptr<Medicine> PharmacyWarehouse::findByName(string_view n) {
-    for (auto& m : medicines) {
-        if (m->getName() == n) return m; // Используем -> вместо .
+    for (const auto& m : medicines) { // Sonar fix: const auto&
+        if (m->getName() == n) return m;
     }
     return nullptr;
 }
@@ -58,7 +57,7 @@ void PharmacyWarehouse::printStockReport() const {
     if (medicines.empty()) { cout << "  Warehouse is empty.\n"; return; }
     
     for (const auto& m : medicines) {
-        m->printInfo(); // Вызовется виртуальный метод конкретного класса!
+        m->printInfo(); 
         cout << "\n";
     }
 }
@@ -86,7 +85,7 @@ PharmacyWarehouse& PharmacyWarehouse::operator+=(shared_ptr<Medicine> med) {
 
 PharmacyWarehouse& PharmacyWarehouse::operator-=(shared_ptr<Medicine> med) {
     for (auto it = medicines.begin(); it != medicines.end(); ++it) {
-        if (*(*it) == *med) { // Сравниваем сами объекты (разыменовываем указатели)
+        if (*(*it) == *med) { 
             medicines.erase(it);
             cout << "  [OK] Medicine removed.\n";
             return *this;

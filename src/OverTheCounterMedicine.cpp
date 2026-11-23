@@ -3,10 +3,9 @@
 
 using namespace std;
 
-OverTheCounterMedicine::OverTheCounterMedicine(string_view n, string_view m, string_view s,
-                                       string_view exp, int p, string_view cat, double temp,
-                                       string_view instr)
-    : Medicine(n, m, s, exp, p, cat, temp), instruction(instr) {}
+OverTheCounterMedicine::OverTheCounterMedicine(const OTCInfo& info)
+    : Medicine(info.name, info.manuf, info.serie, info.exp, info.packs, info.cat, info.temp), 
+      instruction(info.instr) {}
 
 void OverTheCounterMedicine::setInstruction(string_view instr) { instruction = instr; }
 

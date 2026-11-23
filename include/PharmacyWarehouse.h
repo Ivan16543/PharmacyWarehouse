@@ -3,13 +3,12 @@
 #include <string>
 #include <string_view>
 #include <vector>
-#include <memory> // [ЛАБА 3] Для умных указателей
+#include <memory>
 #include "Medicine.h"
 
 class PharmacyWarehouse {
 private:
     std::string warehouseName;
-    // [ЛАБА 3] Храним указатели на базовый класс
     std::vector<std::shared_ptr<Medicine>> medicines;
     static const int MAX_CAPACITY = 100;
 
@@ -19,7 +18,6 @@ public:
     std::string getName() const;
     int getCount() const;
 
-    // [ЛАБА 3] Принимаем shared_ptr
     void addMedicine(std::shared_ptr<Medicine> m);
     std::shared_ptr<Medicine> findByName(std::string_view n);
 

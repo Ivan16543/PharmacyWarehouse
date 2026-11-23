@@ -1,16 +1,18 @@
 #pragma once
 #include "Medicine.h"
 
+struct OTCInfo {
+    std::string_view name, manuf, serie, exp, cat, instr;
+    int packs;
+    double temp;
+};
+
 class OverTheCounterMedicine : public Medicine {
 private:
     std::string instruction;
 
 public:
-    OverTheCounterMedicine(std::string_view n, std::string_view m, std::string_view s,
-                       std::string_view exp, int p, std::string_view cat, double temp,
-                       std::string_view instr);
-                       
+    explicit OverTheCounterMedicine(const OTCInfo& info);
     void setInstruction(std::string_view instr);
-    
     void printInfo() const override;
 };

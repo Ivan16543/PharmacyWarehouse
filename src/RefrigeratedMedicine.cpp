@@ -3,10 +3,9 @@
 
 using namespace std;
 
-RefrigeratedMedicine::RefrigeratedMedicine(string_view n, string_view m, string_view s,
-                                   string_view exp, int p, string_view cat, double temp,
-                                   int shelfLife)
-    : Medicine(n, m, s, exp, p, cat, temp), shelfLifeAfterOpening(shelfLife) {}
+RefrigeratedMedicine::RefrigeratedMedicine(const RefrigeratedInfo& info)
+    : Medicine(info.name, info.manuf, info.serie, info.exp, info.packs, info.cat, info.temp), 
+      shelfLifeAfterOpening(info.shelfLife) {}
 
 void RefrigeratedMedicine::setShelfLifeAfterOpening(int days) { shelfLifeAfterOpening = days; }
 
