@@ -1,9 +1,13 @@
 #pragma once
 #include "Medicine.h"
 
-// Sonar fix: используем структуру, чтобы не передавать 9 параметров
 struct PrescriptionInfo {
-    std::string_view name, manuf, serie, exp, cat, prescNum;
+    std::string_view name;
+    std::string_view manuf;
+    std::string_view serie;
+    std::string_view exp;
+    std::string_view cat;
+    std::string_view prescNum;
     int packs;
     double temp;
     bool strict;

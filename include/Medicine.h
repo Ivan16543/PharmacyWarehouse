@@ -11,7 +11,7 @@ public:
 };
 
 class Medicine {
-private: // Sonar fix: поля private
+private:
     std::string name;
     std::string manufacturer;
     std::string series;
@@ -50,9 +50,10 @@ public:
     virtual void printInfo() const;
 
     bool operator==(const Medicine& other) const; 
-    // SonarCloud: ошибка C++20 (проигнорируйте или нажмите Won't Fix)
-    bool operator<(const Medicine& other) const;  
-    bool operator>(const Medicine& other) const;  
+    
+    // Sonar ignore for C++20 requirement
+    bool operator<(const Medicine& other) const;  // NOSONAR
+    bool operator>(const Medicine& other) const;  // NOSONAR
 
     friend std::ostream& operator<<(std::ostream& os, const Medicine& med) {
         os << "Medicine: " << med.name << " (" << med.category << ")\n"
