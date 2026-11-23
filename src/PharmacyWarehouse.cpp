@@ -10,50 +10,39 @@ PharmacyWarehouse::PharmacyWarehouse(string_view name)
 string PharmacyWarehouse::getName() const { return warehouseName; }
 int PharmacyWarehouse::getCount() const { return (int)medicines.size(); }
 
-void PharmacyWarehouse::addMedicine(const Medicine& m) {
+void PharmacyWarehouse::addMedicine(shared_ptr<Medicine> m) {
     if ((int)medicines.size() >= MAX_CAPACITY) {
-        string msg = "Warehouse is full! Maximum capacity: ";
-        msg += to_string(MAX_CAPACITY);
-        throw MedicineError(msg);
+        throw MedicineError("Warehouse is full!");
     }
     medicines.push_back(m);
 }
 
-Medicine* PharmacyWarehouse::findByName(string_view n) {
+shared_ptr<Medicine> PharmacyWarehouse::findByName(string_view n) {
     for (auto& m : medicines) {
-        if (m.getName() == n) return &m;
+        if (m->getName() == n) return m; // Используем -> вместо .
     }
     return nullptr;
 }
 
 bool PharmacyWarehouse::issueMedicine(string_view n, int count) {
-    Medicine* m = findByName(n);
-    if (!m) {
-        string msg = "Medicine not found: ";
-        msg += n;
-        throw MedicineError(msg);
-    }
+    auto m = findByName(n);
+    if (!m) throw MedicineError("Medicine not found: " + string(n));
     return m->issue(count);
 }
 
 void PharmacyWarehouse::receiveMedicine(string_view n, int count) {
-    Medicine* m = findByName(n);
-    if (!m) {
-        string msg = "Medicine not found: ";
-        msg += n;
-        throw MedicineError(msg);
-    }
+    auto m = findByName(n);
+    if (!m) throw MedicineError("Medicine not found: " + string(n));
     m->receive(count);
 }
 
 int PharmacyWarehouse::removeExpired() {
     int removed = 0;
-    vector<Medicine> validMedicines; 
+    vector<shared_ptr<Medicine>> validMedicines; 
 
     for (const auto& med : medicines) {
-        if (med.isExpired()) {
-            cout << "  [DISPOSAL] " << med.getName()
-                 << " (series " << med.getSeries() << ")\n";
+        if (med->isExpired()) {
+            cout << "  [DISPOSAL] " << med->getName() << "\n";
             ++removed;
         } else {
             validMedicines.push_back(med); 
@@ -65,11 +54,11 @@ int PharmacyWarehouse::removeExpired() {
 
 void PharmacyWarehouse::printStockReport() const {
     cout << "\n  WAREHOUSE: " << warehouseName << "\n";
-    cout << "  Total items: " << medicines.size()
-         << " / " << MAX_CAPACITY << "\n\n";
+    cout << "  Total items: " << medicines.size() << " / " << MAX_CAPACITY << "\n\n";
     if (medicines.empty()) { cout << "  Warehouse is empty.\n"; return; }
+    
     for (const auto& m : medicines) {
-        m.printInfo();
+        m->printInfo(); // Вызовется виртуальный метод конкретного класса!
         cout << "\n";
     }
 }
@@ -77,7 +66,7 @@ void PharmacyWarehouse::printStockReport() const {
 void PharmacyWarehouse::printExpired() const {
     bool found = false;
     for (const auto& m : medicines) {
-        if (m.isExpired()) { m.printInfo(); cout << "\n"; found = true; }
+        if (m->isExpired()) { m->printInfo(); cout << "\n"; found = true; }
     }
     if (!found) cout << "  No expired medicines.\n";
 }
@@ -85,24 +74,24 @@ void PharmacyWarehouse::printExpired() const {
 void PharmacyWarehouse::printAvailable() const {
     bool found = false;
     for (const auto& m : medicines) {
-        if (!m.isExpired()) { m.printInfo(); cout << "\n"; found = true; }
+        if (!m->isExpired()) { m->printInfo(); cout << "\n"; found = true; }
     }
-    if (!found) cout << "  No available medicines for issue.\n";
+    if (!found) cout << "  No available medicines.\n";
 }
 
-PharmacyWarehouse& PharmacyWarehouse::operator+=(const Medicine& med) {
+PharmacyWarehouse& PharmacyWarehouse::operator+=(shared_ptr<Medicine> med) {
     addMedicine(med);
     return *this;
 }
 
-PharmacyWarehouse& PharmacyWarehouse::operator-=(const Medicine& med) {
+PharmacyWarehouse& PharmacyWarehouse::operator-=(shared_ptr<Medicine> med) {
     for (auto it = medicines.begin(); it != medicines.end(); ++it) {
-        if (*it == med) { 
+        if (*(*it) == *med) { // Сравниваем сами объекты (разыменовываем указатели)
             medicines.erase(it);
-            cout << " Medicine removed from warehouse.\n";
+            cout << "  [OK] Medicine removed.\n";
             return *this;
         }
     }
-    cout << "  ERROR: Medicine with this series not found in warehouse.\n";
+    cout << "  ERROR: Medicine not found.\n";
     return *this;
 }

@@ -11,7 +11,7 @@ public:
 };
 
 class Medicine {
-private:
+protected: // [ЛАБА 3] Изменено на protected, чтобы наследники имели доступ
     std::string name;
     std::string manufacturer;
     std::string series;
@@ -24,6 +24,9 @@ public:
     Medicine();
     Medicine(std::string_view n, std::string_view m, std::string_view s,
              std::string_view exp, int p, std::string_view cat, double temp);
+
+    // [ЛАБА 3] Виртуальный деструктор (обязательно для базового класса)
+    virtual ~Medicine() = default;
 
     std::string getName() const;
     std::string getManufacturer() const;
@@ -44,12 +47,14 @@ public:
     bool isExpired() const;
     bool issue(int count);
     void receive(int count);
-    void printInfo() const;
+    
+    // [ЛАБА 3] Виртуальный метод для переопределения в наследниках
+    virtual void printInfo() const;
 
+    // [ЛАБА 2] Операторы
     bool operator==(const Medicine& other) const; 
-
-    bool operator<(const Medicine& other) const; // NOSONAR
-    bool operator>(const Medicine& other) const; // NOSONAR
+    bool operator<(const Medicine& other) const;  
+    bool operator>(const Medicine& other) const;  
 
     friend std::ostream& operator<<(std::ostream& os, const Medicine& med) {
         os << "Medicine: " << med.name << " (" << med.category << ")\n"
