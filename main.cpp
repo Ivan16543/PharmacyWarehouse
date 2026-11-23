@@ -145,10 +145,10 @@ void printWarehouseMenu() {
     cout << "  5. Dispose expired medicines\n";
     cout << "  6. Show only expired\n";
     cout << "  7. Show only available for issue\n";
-    cout << "  8. Operator demonstration (Lab 2)\n";
-    cout << "  9. Add PRESCRIPTION medicine (Lab 3)\n";
-    cout << " 10. Add OTC medicine (Lab 3)\n";
-    cout << " 11. Add REFRIGERATED medicine (Lab 3)\n";
+    cout << "  8. Operator demonstration\n";
+    cout << "  9. Add PRESCRIPTION medicine\n";
+    cout << " 10. Add OTC medicine\n";
+    cout << " 11. Add REFRIGERATED medicine\n";
     cout << "  0. Back\n";
 }
 
@@ -211,7 +211,7 @@ void addRefrigeratedMedicine(PharmacyWarehouse& warehouse) {
 }
 
 void demonstrateOperators(PharmacyWarehouse& warehouse) {
-    cout << "\n--- Operator Demonstration (Lab 2) ---\n";
+    cout << "\n--- Operator Demonstration ---\n";
     Medicine m1;
     Medicine m2;
     
