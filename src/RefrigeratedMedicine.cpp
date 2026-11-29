@@ -3,11 +3,9 @@
 #include <chrono>
 #include <ctime>
 #include <sstream>
-#include <iomanip>
 
 using namespace std;
 
-// Вспомогательная функция для получения текущей даты
 static long getCurrentDateKey() {
     auto now = chrono::system_clock::now();
     time_t t = chrono::system_clock::to_time_t(now);
@@ -16,7 +14,6 @@ static long getCurrentDateKey() {
     return (tm_buf.tm_year + 1900) * 10000L + (tm_buf.tm_mon + 1) * 100L + tm_buf.tm_mday;
 }
 
-// Вспомогательная функция для перевода строки "ДД.ММ.ГГГГ" в число
 static long parseDateKey(string_view d) {
     if (d.size() != 10 || d[2] != '.' || d[5] != '.') return 0;
     int day   = stoi(string(d.substr(0, 2)));
@@ -33,7 +30,7 @@ void RefrigeratedMedicine::setOpeningDate(string_view date) { openingDate = date
 void RefrigeratedMedicine::setShelfLife(int days) { shelfLifeDays = days; }
 
 bool RefrigeratedMedicine::isUsableAfterOpening() const {
-    if (openingDate == "No" || openingDate.empty()) return true; // Не вскрыт
+    if (openingDate == "No" || openingDate.empty()) return true; 
     long openKey = parseDateKey(openingDate);
     long currentKey = getCurrentDateKey();
     long expiredKey = openKey + shelfLifeDays;

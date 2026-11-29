@@ -48,7 +48,6 @@ public:
     
     virtual void printInfo() const;
 
-    // Операторы из 2 лабы
     bool operator==(const Medicine& other) const; 
     bool operator<(const Medicine& other) const; // NOSONAR 
     bool operator>(const Medicine& other) const; // NOSONAR  

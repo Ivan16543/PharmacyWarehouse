@@ -48,7 +48,7 @@
 ### Компиляция через терминал
 
 ```bash
-g++ -std=c++17 -Iinclude main.cpp src/Medicine.cpp src/PrescriptionMedicine.cpp src/OverTheCounterMedicine.cpp src/RefrigeratedMedicine.cpp src/PharmacyWarehouse.cpp -o pharmacy.exe
+g++ -std=c++17 -Iinclude main.cpp src/Medicine.cpp src/RefrigeratedMedicine.cpp src/OintmentMedicine.cpp src/LiquidMedicine.cpp src/PharmacyWarehouse.cpp -o pharmacy.exe
 ```
 ### Запуск
 

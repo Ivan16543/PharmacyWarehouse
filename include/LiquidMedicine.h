@@ -14,13 +14,12 @@ struct LiquidInfo {
 
 class LiquidMedicine : public Medicine {
 private:
-    bool needsEquipment; // Нужно ли спец. оборудование (шприц/капельница)
+    bool needsEquipment; 
 
 public:
     explicit LiquidMedicine(const LiquidInfo& info);
     void setNeedsEquipment(bool needs);
     
-    // Уникальный метод
     std::string getUsageType() const;
     
     void printInfo() const override;

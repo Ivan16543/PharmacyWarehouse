@@ -14,13 +14,12 @@ struct OintmentInfo {
 
 class OintmentMedicine : public Medicine {
 private:
-    double viscosity; // Вязкость в процентах
+    double viscosity; 
 
 public:
     explicit OintmentMedicine(const OintmentInfo& info);
     void setViscosity(double v);
-    
-    // Уникальный метод
+
     bool needsHeating() const;
     
     void printInfo() const override;

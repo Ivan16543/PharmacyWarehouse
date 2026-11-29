@@ -115,10 +115,10 @@ void printWarehouseMenu() {
     cout << "  5. Dispose expired medicines\n";
     cout << "  6. Show only expired\n";
     cout << "  7. Show only available for issue\n";
-    cout << "  8. Operator demonstration (Lab 2)\n";
-    cout << "  9. Add REFRIGERATED medicine (Lab 3)\n";
-    cout << " 10. Add OINTMENT medicine (Lab 3)\n";
-    cout << " 11. Add LIQUID medicine (Lab 3)\n";
+    cout << "  8. Operator demonstration\n";
+    cout << "  9. Add REFRIGERATED medicine\n";
+    cout << " 10. Add OINTMENT medicine\n";
+    cout << " 11. Add LIQUID medicine\n";
     cout << "  0. Back\n";
 }
 
