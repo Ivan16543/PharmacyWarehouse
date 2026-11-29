@@ -5,9 +5,9 @@
 #include <memory> 
 
 #include "include/Medicine.h"
-#include "include/PrescriptionMedicine.h"
-#include "include/OverTheCounterMedicine.h"
 #include "include/RefrigeratedMedicine.h"
+#include "include/OintmentMedicine.h"
+#include "include/LiquidMedicine.h"
 #include "include/PharmacyWarehouse.h"
 
 using namespace std;
@@ -83,41 +83,15 @@ void medicineSubMenu(PharmacyWarehouse& warehouse) {
             } catch (const MedicineError& e) { cout << "  ERROR: " << e.what() << "\n"; }
             break;
         }
-        case 2: 
-            cout << "\n--- Current medicine ---\n"; 
-            med.printInfo(); 
-            break;
-        case 3: 
-            med.setName(readLine("New name: "));    
-            cout << "  [OK]\n"; 
-            break;
-        case 4: 
-            med.setManufacturer(readLine("New manufacturer: ")); 
-            cout << "  [OK]\n"; 
-            break;
-        case 5: 
-            med.setSeries(readLine("New series: "));      
-            cout << "  [OK]\n"; 
-            break;
-        case 6: 
-            med.setCategory(readLine("New category: "));
-            cout << "  [OK]\n"; 
-            break;
-        case 7: 
-            try { med.setPacks(readInt("New number of packs: ")); cout << "  [OK]\n"; } 
-            catch (const MedicineError& e) { cout << "  ERROR: " << e.what() << "\n"; } 
-            break;
-        case 8: 
-            try { med.setTemperature(readDouble("New temperature: ")); cout << "  [OK]\n"; } 
-            catch (const MedicineError& e) { cout << "  ERROR: " << e.what() << "\n"; } 
-            break;
-        case 9: 
-            try { med.setExpiryDate(readLine("New expiry date: ")); cout << "  [OK]\n"; } 
-            catch (const MedicineError& e) { cout << "  ERROR: " << e.what() << "\n"; } 
-            break;
-        case 10: 
-            cout << "  Medicine is " << (med.isExpired() ? "EXPIRED" : "VALID") << "\n"; 
-            break;
+        case 2: cout << "\n--- Current medicine ---\n"; med.printInfo(); break;
+        case 3: med.setName(readLine("New name: "));    cout << "  [OK]\n"; break;
+        case 4: med.setManufacturer(readLine("New manufacturer: ")); cout << "  [OK]\n"; break;
+        case 5: med.setSeries(readLine("New series: "));      cout << "  [OK]\n"; break;
+        case 6: med.setCategory(readLine("New category: "));cout << "  [OK]\n"; break;
+        case 7: try { med.setPacks(readInt("New number of packs: ")); cout << "  [OK]\n"; } catch (const MedicineError& e) { cout << "  ERROR: " << e.what() << "\n"; } break;
+        case 8: try { med.setTemperature(readDouble("New temperature: ")); cout << "  [OK]\n"; } catch (const MedicineError& e) { cout << "  ERROR: " << e.what() << "\n"; } break;
+        case 9: try { med.setExpiryDate(readLine("New expiry date: ")); cout << "  [OK]\n"; } catch (const MedicineError& e) { cout << "  ERROR: " << e.what() << "\n"; } break;
+        case 10: cout << "  Medicine is " << (med.isExpired() ? "EXPIRED" : "VALID") << "\n"; break;
         case 11: {
             try {
                 auto m = make_shared<Medicine>(med);
@@ -126,12 +100,8 @@ void medicineSubMenu(PharmacyWarehouse& warehouse) {
             } catch (const MedicineError& e) { cout << "  ERROR: " << e.what() << "\n"; }
             break;
         }
-        case 0: 
-            cout << "  Returning to menu.\n"; 
-            break;
-        default: 
-            cout << "  [!] Invalid choice.\n"; 
-            break;
+        case 0: break;
+        default: cout << "  [!] Invalid choice.\n"; break;
         }
     } while (choice != 0);
 }
@@ -145,50 +115,11 @@ void printWarehouseMenu() {
     cout << "  5. Dispose expired medicines\n";
     cout << "  6. Show only expired\n";
     cout << "  7. Show only available for issue\n";
-    cout << "  8. Operator demonstration\n";
-    cout << "  9. Add PRESCRIPTION medicine\n";
-    cout << " 10. Add OTC medicine\n";
-    cout << " 11. Add REFRIGERATED medicine\n";
+    cout << "  8. Operator demonstration (Lab 2)\n";
+    cout << "  9. Add REFRIGERATED medicine (Lab 3)\n";
+    cout << " 10. Add OINTMENT medicine (Lab 3)\n";
+    cout << " 11. Add LIQUID medicine (Lab 3)\n";
     cout << "  0. Back\n";
-}
-
-void addPrescriptionMedicine(PharmacyWarehouse& warehouse) {
-    cout << "\n--- Add Prescription Medicine ---\n";
-    PrescriptionInfo info;
-    info.name  = readLine("Name: ");
-    info.manuf = readLine("Manufacturer: ");
-    info.serie = readLine("Series: ");
-    info.exp   = readLine("Expiry date (DD.MM.YYYY): ");
-    info.packs = readInt("Number of packs: ");
-    info.cat   = readLine("Category: ");
-    info.temp  = readDouble("Temperature (C): ");
-    info.prescNum = readLine("Prescription Number: ");
-    info.strict = (readInt("Strict reporting? (1 - Yes, 0 - No): ") == 1);
-
-    try {
-        auto p = make_shared<PrescriptionMedicine>(info);
-        warehouse.addMedicine(p);
-        cout << "  [OK] Prescription medicine added.\n";
-    } catch (const MedicineError& e) { cout << "  ERROR: " << e.what() << "\n"; }
-}
-
-void addOverTheCounterMedicine(PharmacyWarehouse& warehouse) {
-    cout << "\n--- Add OTC Medicine ---\n";
-    OTCInfo info;
-    info.name  = readLine("Name: ");
-    info.manuf = readLine("Manufacturer: ");
-    info.serie = readLine("Series: ");
-    info.exp   = readLine("Expiry date (DD.MM.YYYY): ");
-    info.packs = readInt("Number of packs: ");
-    info.cat   = readLine("Category: ");
-    info.temp  = readDouble("Temperature (C): ");
-    info.instr = readLine("Instruction: ");
-
-    try {
-        auto p = make_shared<OverTheCounterMedicine>(info);
-        warehouse.addMedicine(p);
-        cout << "  [OK] OTC medicine added.\n";
-    } catch (const MedicineError& e) { cout << "  ERROR: " << e.what() << "\n"; }
 }
 
 void addRefrigeratedMedicine(PharmacyWarehouse& warehouse) {
@@ -201,7 +132,8 @@ void addRefrigeratedMedicine(PharmacyWarehouse& warehouse) {
     info.packs = readInt("Number of packs: ");
     info.cat   = readLine("Category: ");
     info.temp  = readDouble("Temperature (C): ");
-    info.shelfLife = readInt("Shelf life after opening (days): ");
+    info.openingDate = readLine("Opening date (DD.MM.YYYY) or 'No': ");
+    info.shelfLifeDays = readInt("Shelf life after opening (days): ");
 
     try {
         auto p = make_shared<RefrigeratedMedicine>(info);
@@ -210,8 +142,46 @@ void addRefrigeratedMedicine(PharmacyWarehouse& warehouse) {
     } catch (const MedicineError& e) { cout << "  ERROR: " << e.what() << "\n"; }
 }
 
+void addOintmentMedicine(PharmacyWarehouse& warehouse) {
+    cout << "\n--- Add Ointment Medicine ---\n";
+    OintmentInfo info;
+    info.name  = readLine("Name: ");
+    info.manuf = readLine("Manufacturer: ");
+    info.serie = readLine("Series: ");
+    info.exp   = readLine("Expiry date (DD.MM.YYYY): ");
+    info.packs = readInt("Number of packs: ");
+    info.cat   = readLine("Category: ");
+    info.temp  = readDouble("Temperature (C): ");
+    info.viscosity = readDouble("Viscosity (%): ");
+
+    try {
+        auto p = make_shared<OintmentMedicine>(info);
+        warehouse.addMedicine(p);
+        cout << "  [OK] Ointment added.\n";
+    } catch (const MedicineError& e) { cout << "  ERROR: " << e.what() << "\n"; }
+}
+
+void addLiquidMedicine(PharmacyWarehouse& warehouse) {
+    cout << "\n--- Add Liquid Medicine ---\n";
+    LiquidInfo info;
+    info.name  = readLine("Name: ");
+    info.manuf = readLine("Manufacturer: ");
+    info.serie = readLine("Series: ");
+    info.exp   = readLine("Expiry date (DD.MM.YYYY): ");
+    info.packs = readInt("Number of packs: ");
+    info.cat   = readLine("Category: ");
+    info.temp  = readDouble("Temperature (C): ");
+    info.needsEquipment = (readInt("Needs equipment (syringe/IV)? (1 - Yes, 0 - No): ") == 1);
+
+    try {
+        auto p = make_shared<LiquidMedicine>(info);
+        warehouse.addMedicine(p);
+        cout << "  [OK] Liquid medicine added.\n";
+    } catch (const MedicineError& e) { cout << "  ERROR: " << e.what() << "\n"; }
+}
+
 void demonstrateOperators(PharmacyWarehouse& warehouse) {
-    cout << "\n--- Operator Demonstration ---\n";
+    cout << "\n--- Operator Demonstration (Lab 2) ---\n";
     Medicine m1;
     Medicine m2;
     
@@ -289,15 +259,11 @@ void warehouseSubMenu(PharmacyWarehouse& warehouse) {
         case 6: warehouse.printExpired();   break;
         case 7: warehouse.printAvailable(); break;
         case 8: demonstrateOperators(warehouse); break;
-        case 9:  addPrescriptionMedicine(warehouse); break;
-        case 10: addOverTheCounterMedicine(warehouse); break;
-        case 11: addRefrigeratedMedicine(warehouse); break;
-        case 0: 
-            cout << "  Returning to menu.\n"; 
-            break;
-        default: 
-            cout << "  [!] Invalid choice.\n"; 
-            break;
+        case 9: addRefrigeratedMedicine(warehouse); break;
+        case 10: addOintmentMedicine(warehouse); break;
+        case 11: addLiquidMedicine(warehouse); break;
+        case 0: cout << "  Returning to menu.\n"; break;
+        default: cout << "  [!] Invalid choice.\n"; break;
         }
     } while (choice != 0);
 }

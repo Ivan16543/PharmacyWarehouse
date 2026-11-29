@@ -1,0 +1,27 @@
+#pragma once
+#include "Medicine.h"
+
+struct OintmentInfo {
+    std::string_view name;
+    std::string_view manuf;
+    std::string_view serie;
+    std::string_view exp;
+    std::string_view cat;
+    int packs;
+    double temp;
+    double viscosity;
+};
+
+class OintmentMedicine : public Medicine {
+private:
+    double viscosity; // Вязкость в процентах
+
+public:
+    explicit OintmentMedicine(const OintmentInfo& info);
+    void setViscosity(double v);
+    
+    // Уникальный метод
+    bool needsHeating() const;
+    
+    void printInfo() const override;
+};

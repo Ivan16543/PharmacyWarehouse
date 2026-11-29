@@ -1,5 +1,4 @@
 #pragma once
-
 #include <string>
 #include <string_view>
 #include <stdexcept>
@@ -49,11 +48,10 @@ public:
     
     virtual void printInfo() const;
 
+    // Операторы из 2 лабы
     bool operator==(const Medicine& other) const; 
-    
-    // Sonar ignore for C++20 requirement
-    bool operator<(const Medicine& other) const;  // NOSONAR
-    bool operator>(const Medicine& other) const;  // NOSONAR
+    bool operator<(const Medicine& other) const; // NOSONAR 
+    bool operator>(const Medicine& other) const; // NOSONAR  
 
     friend std::ostream& operator<<(std::ostream& os, const Medicine& med) {
         os << "Medicine: " << med.name << " (" << med.category << ")\n"

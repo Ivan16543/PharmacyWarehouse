@@ -17,7 +17,7 @@ void PharmacyWarehouse::addMedicine(shared_ptr<Medicine> m) {
 }
 
 shared_ptr<Medicine> PharmacyWarehouse::findByName(string_view n) {
-    for (const auto& m : medicines) { // Sonar fix: const auto&
+    for (const auto& m : medicines) { 
         if (m->getName() == n) return m;
     }
     return nullptr;

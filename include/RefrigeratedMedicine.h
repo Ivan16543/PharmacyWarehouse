@@ -9,15 +9,22 @@ struct RefrigeratedInfo {
     std::string_view cat;
     int packs;
     double temp;
-    int shelfLife;
+    std::string_view openingDate;
+    int shelfLifeDays;
 };
 
 class RefrigeratedMedicine : public Medicine {
 private:
-    int shelfLifeAfterOpening;
+    std::string openingDate;
+    int shelfLifeDays;
 
 public:
     explicit RefrigeratedMedicine(const RefrigeratedInfo& info);
-    void setShelfLifeAfterOpening(int days);
+    void setOpeningDate(std::string_view date);
+    void setShelfLife(int days);
+    
+    // Уникальный метод
+    bool isUsableAfterOpening() const;
+    
     void printInfo() const override;
 };
