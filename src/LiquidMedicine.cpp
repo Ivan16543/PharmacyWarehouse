@@ -1,7 +1,6 @@
 #include "../include/LiquidMedicine.h"
 #include <iostream>
-#include <algorithm> 
-#include <cctype>    
+#include <cctype>
 
 using namespace std;
 
@@ -9,31 +8,24 @@ LiquidMedicine::LiquidMedicine(const LiquidInfo& info)
     : Medicine(info.name, info.manuf, info.serie, info.exp, info.packs, info.cat, info.temp), 
       usageType(info.usageType) {}
 
-void LiquidMedicine::setUsageType(string_view type) { usageType = type; }
+string LiquidMedicine::getType() const { return "Liquid Medicine"; }
 
-string LiquidMedicine::getEquipment() const {
-    string lowerType = usageType;
-    
-    for (char& c : lowerType) {
-        c = static_cast<char>(tolower(static_cast<unsigned char>(c)));
-    }
-
-    if (lowerType == "injection" || lowerType == "укол") {
-        return "Syringe";
-    } else if (lowerType == "iv drip" || lowerType == "капельница") {
-        return "IV bag / Drip system";
-    } else if (lowerType == "spray" || lowerType == "спрей") {
-        return "None (Ready to use)";
-    }
-    return "Unknown equipment";
+string LiquidMedicine::getActionAdvice() const {
+    return "Required equipment: " + calculateRequiredEquipment();
 }
 
-string LiquidMedicine::getUsageTypeName() const {
-    return usageType;
+string LiquidMedicine::calculateRequiredEquipment() const {
+    string lowerType = usageType;
+    for (char& c : lowerType) c = static_cast<char>(tolower(static_cast<unsigned char>(c)));
+
+    if (lowerType == "injection" || lowerType == "укол") return "Syringe";
+    if (lowerType == "iv drip" || lowerType == "капельница") return "IV bag / Drip system";
+    if (lowerType == "spray" || lowerType == "спрей") return "None (Ready to use)";
+    return "Unknown equipment";
 }
 
 void LiquidMedicine::printInfo() const {
     Medicine::printInfo();
-    cout << "  [LIQUID] Usage: " << getUsageTypeName() << "\n";
-    cout << "  [LIQUID] Required equipment: " << getEquipment() << "\n";
+    cout << "  [LIQUID] Usage: " << usageType << "\n";
+    cout << "  [ACTION] " << getActionAdvice() << "\n";
 }

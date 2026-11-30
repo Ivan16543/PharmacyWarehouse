@@ -14,13 +14,12 @@ struct OintmentInfo {
 
 class OintmentMedicine : public Medicine {
 private:
-    double viscosity; 
+    double viscosity;
 
 public:
     explicit OintmentMedicine(const OintmentInfo& info);
-    void setViscosity(double v);
-
+    std::string getType() const override;
+    std::string getActionAdvice() const override;
     bool needsHeating() const;
-    
     void printInfo() const override;
 };
