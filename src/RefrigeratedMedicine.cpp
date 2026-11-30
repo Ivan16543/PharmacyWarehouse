@@ -10,7 +10,11 @@ RefrigeratedMedicine::RefrigeratedMedicine(const RefrigeratedInfo& info)
 string RefrigeratedMedicine::getType() const { return "Refrigerated Medicine"; }
 
 string RefrigeratedMedicine::getActionAdvice() const {
-    if (openingDate == "No" || openingDate.empty()) return "Keep refrigerated. Not opened yet.";
+    if (openingDate == "No" || openingDate.empty()) {
+        return "Keep refrigerated. Not opened yet.";
+    }
+    // Sonar fix: разбиваем конкатенацию на части
+    cout << "Refrigerated. Check expiration after opening: " << shelfLifeDays << " days.";
     return "Refrigerated. Check expiration after opening (" + to_string(shelfLifeDays) + " days).";
 }
 

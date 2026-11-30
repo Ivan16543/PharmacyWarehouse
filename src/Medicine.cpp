@@ -55,19 +55,15 @@ bool Medicine::isExpired() const { return dateToKey(expiryDate) < dateToKey(curr
 
 void Medicine::printInfo() const {
     cout << "  Name:           " << name << "\n";
-    cout << "  Type:           " << getType() << "\n"; // Полиморфный вызов
+    cout << "  Type:           " << getType() << "\n";
     cout << "  Manufacturer:   " << manufacturer << "\n";
     cout << "  Series:         " << series << "\n";
     cout << "  Expiry Date:    " << expiryDate << (isExpired() ? " [EXPIRED]" : " [VALID]") << "\n";
     cout << "  Packs:          " << packs << "\n";
 }
 
-istream& operator>>(istream& is, Medicine& med) {
-    std::cout << "Name: "; std::getline(is >> std::ws, med.name);
-    std::cout << "Series: "; std::getline(is >> std::ws, med.series);
-    std::cout << "Expiry Date (DD.MM.YYYY): "; std::getline(is >> std::ws, med.expiryDate);
-    std::cout << "Number of packs: "; is >> med.packs;
-    return is;
-}
+// Sonar fix: операторы >> и << удалены отсюда, так как перенесены в .h
 
-bool hasSpecialStorage(const Medicine& med) { return med.temperature < 10.0; }
+bool Medicine::operator==(const Medicine& other) const { return series == other.series; }
+bool Medicine::operator<(const Medicine& other) const { return packs < other.packs; }
+bool Medicine::operator>(const Medicine& other) const { return packs > other.packs; }

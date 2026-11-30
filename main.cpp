@@ -112,10 +112,13 @@ void medicineSubMenu(PharmacyWarehouse& warehouse) {
             cout << "  1. Injection\n";
             cout << "  2. IV Drip\n";
             cout << "  3. Spray / Drops\n";
-            int uChoice = readInt("Your choice (1-3): ");
-            if (uChoice == 1)      info.usageType = "Injection";
-            else if (uChoice == 2) info.usageType = "IV Drip";
-            else                   info.usageType = "Spray";
+            if (int uChoice = readInt("Your choice (1-3): "); uChoice == 1) {
+            info.usageType = "Injection";
+              } else if (uChoice == 2) {
+            info.usageType = "IV Drip";
+              } else {
+            info.usageType = "Spray";
+              }
 
             try {
                 auto p = make_shared<LiquidMedicine>(info);
