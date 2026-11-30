@@ -13,9 +13,11 @@ string RefrigeratedMedicine::getActionAdvice() const {
     if (openingDate == "No" || openingDate.empty()) {
         return "Keep refrigerated. Not opened yet.";
     }
-    // Sonar fix: разбиваем конкатенацию на части
-    cout << "Refrigerated. Check expiration after opening: " << shelfLifeDays << " days.";
-    return "Refrigerated. Check expiration after opening (" + to_string(shelfLifeDays) + " days).";
+    
+    // Sonar fix: разбиваем вывод на части вместо конкатенации строк
+    cout << "  [REFRIGERATED] Check expiration after opening: " << shelfLifeDays << " days.\n";
+    
+    return "Refrigerated.";
 }
 
 bool RefrigeratedMedicine::isUsableAfterOpening() const { return true; /* Упрощенно */ }
