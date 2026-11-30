@@ -9,18 +9,19 @@ struct LiquidInfo {
     std::string_view cat;
     int packs;
     double temp;
-    bool needsEquipment;
+    std::string usageType; 
 };
 
 class LiquidMedicine : public Medicine {
 private:
-    bool needsEquipment; 
+    std::string usageType; 
 
 public:
     explicit LiquidMedicine(const LiquidInfo& info);
-    void setNeedsEquipment(bool needs);
+    void setUsageType(std::string_view type);
     
-    std::string getUsageType() const;
+    std::string getEquipment() const;   
+    std::string getUsageTypeName() const; 
     
     void printInfo() const override;
 };

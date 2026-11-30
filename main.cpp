@@ -171,7 +171,9 @@ void addLiquidMedicine(PharmacyWarehouse& warehouse) {
     info.packs = readInt("Number of packs: ");
     info.cat   = readLine("Category: ");
     info.temp  = readDouble("Temperature (C): ");
-    info.needsEquipment = (readInt("Needs equipment (syringe/IV)? (1 - Yes, 0 - No): ") == 1);
+    
+    cout << "Enter usage type (e.g., Injection, IV Drip, Spray): ";
+    info.usageType = readLine("");
 
     try {
         auto p = make_shared<LiquidMedicine>(info);
