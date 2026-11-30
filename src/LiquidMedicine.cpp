@@ -13,8 +13,10 @@ void LiquidMedicine::setUsageType(string_view type) { usageType = type; }
 
 string LiquidMedicine::getEquipment() const {
     string lowerType = usageType;
-    transform(lowerType.begin(), lowerType.end(), lowerType.begin(),
-              [](unsigned char c) { return tolower(c); });
+    
+    for (char& c : lowerType) {
+        c = static_cast<char>(tolower(static_cast<unsigned char>(c)));
+    }
 
     if (lowerType == "injection" || lowerType == "укол") {
         return "Syringe";
