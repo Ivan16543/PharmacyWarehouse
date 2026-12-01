@@ -62,8 +62,22 @@ void Medicine::printInfo() const {
     cout << "  Packs:          " << packs << "\n";
 }
 
-// Sonar fix: операторы >> и << удалены отсюда, так как перенесены в .h
-
 bool Medicine::operator==(const Medicine& other) const { return series == other.series; }
 bool Medicine::operator<(const Medicine& other) const { return packs < other.packs; }
 bool Medicine::operator>(const Medicine& other) const { return packs > other.packs; }
+bool Medicine::issue(int count) {
+    if (isExpired())
+        throw MedicineError("Cannot issue expired medicine: " + name);
+    if (count <= 0)
+        throw MedicineError("Issue count must be > 0");
+    if (count > packs)
+        throw MedicineError("Not enough packs in stock: " + name);
+    packs -= count;
+    return true;
+}
+
+void Medicine::receive(int count) {
+    if (count <= 0)
+        throw MedicineError("Receive count must be > 0");
+    packs += count;
+}

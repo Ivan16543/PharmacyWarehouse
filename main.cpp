@@ -109,16 +109,17 @@ void medicineSubMenu(PharmacyWarehouse& warehouse) {
             info.temp  = readDouble("Temperature (C): ");
             
             cout << "Select usage type:\n";
-            cout << "  1. Injection\n";
-            cout << "  2. IV Drip\n";
-            cout << "  3. Spray / Drops\n";
+            cout << "  1. Injection (needs syringe)\n";
+            cout << "  2. IV Drip (needs IV bag)\n";
+            cout << "  3. Spray / Drops (no equipment)\n";
+            
             if (int uChoice = readInt("Your choice (1-3): "); uChoice == 1) {
-            info.usageType = "Injection";
-              } else if (uChoice == 2) {
-            info.usageType = "IV Drip";
-              } else {
-            info.usageType = "Spray";
-              }
+                info.usageType = "Injection";
+            } else if (uChoice == 2) {
+                info.usageType = "IV Drip";
+            } else {
+                info.usageType = "Spray";
+            }
 
             try {
                 auto p = make_shared<LiquidMedicine>(info);
@@ -132,6 +133,7 @@ void medicineSubMenu(PharmacyWarehouse& warehouse) {
         }
     } while (choice != 0);
 }
+
 
 void demonstratePolymorphism(const PharmacyWarehouse& warehouse) {
     cout << "\n--- Polymorphism Demonstration (Lab 4) ---\n";
@@ -153,13 +155,14 @@ void demonstratePolymorphism(const PharmacyWarehouse& warehouse) {
     cout << "----------------------------------------\n";
 }
 
+
 void printWarehouseMenu() {
     cout << "\nMENU: WAREHOUSE\n";
     cout << "  1. Show all medicines\n";
     cout << "  2. Find medicine by name\n";
     cout << "  3. Issue medicine\n";
     cout << "  4. Dispose expired medicines\n";
-    cout << "  5. Demonstrate Polymorphism (Lab 4)\n";
+    cout << "  5. Demonstrate Polymorphism\n";
     cout << "  0. Back\n";
 }
 

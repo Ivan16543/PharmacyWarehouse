@@ -10,7 +10,7 @@ public:
 };
 
 class Medicine {
-private: // Sonar fix: поля private
+private: 
     std::string name;
     std::string manufacturer;
     std::string series;
@@ -54,7 +54,6 @@ public:
     bool operator<(const Medicine& other) const;  //NOSONAR
     bool operator>(const Medicine& other) const; // NOSONAR
 
-    // Sonar fix: операторы ввода/вывода перенесены сюда (Hidden friends)
     friend std::ostream& operator<<(std::ostream& os, const Medicine& med) {
         os << "Medicine: " << med.name << " (" << med.category << ")\n"
            << " Series: " << med.series << "\n"

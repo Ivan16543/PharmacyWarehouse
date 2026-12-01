@@ -9,7 +9,7 @@ struct RefrigeratedInfo {
     std::string_view cat;
     int packs;
     double temp;
-    std::string_view openingDate; // Порядок важен!
+    std::string_view openingDate; 
     int shelfLifeDays;
 };
 

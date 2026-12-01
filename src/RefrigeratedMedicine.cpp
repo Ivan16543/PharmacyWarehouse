@@ -14,7 +14,6 @@ string RefrigeratedMedicine::getActionAdvice() const {
         return "Keep refrigerated. Not opened yet.";
     }
     
-    // Sonar fix: разбиваем вывод на части вместо конкатенации строк
     cout << "  [REFRIGERATED] Check expiration after opening: " << shelfLifeDays << " days.\n";
     
     return "Refrigerated.";
