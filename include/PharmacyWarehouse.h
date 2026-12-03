@@ -15,6 +15,8 @@ private:
 public:
     explicit PharmacyWarehouse(std::string_view name);
 
+    std::vector<std::shared_ptr<Medicine>>& getMedicinesRef() { return medicines; }
+
     std::string getName() const;
     int getCount() const;
 
