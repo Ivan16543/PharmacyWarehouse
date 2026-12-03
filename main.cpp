@@ -222,9 +222,7 @@ void demonstrateTemplates(const PharmacyWarehouse& warehouse) {
     cout << "\n--- Collection of medicine (Custom Type) ---\n";
     Collection<shared_ptr<Medicine>> medColl;
     
-    const auto& stock = warehouse.getMedicines();
-    
-    if (stock.empty()) {
+    if (const auto& stock = warehouse.getMedicines(); stock.empty()) {
         cout << "  (Warehouse is empty, adding a dummy to demo)\n";
         medColl.add(make_shared<RefrigeratedMedicine>(RefrigeratedInfo{"Vaccine", "Pfizer", "VF-01", "01.01.2027", "Rx", 10, 5.0, "No", 30}));
     } else {
