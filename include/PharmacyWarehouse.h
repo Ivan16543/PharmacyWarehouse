@@ -1,5 +1,4 @@
 #pragma once
-
 #include <string>
 #include <string_view>
 #include <vector>
@@ -14,8 +13,6 @@ private:
 
 public:
     explicit PharmacyWarehouse(std::string_view name);
-
-    std::vector<std::shared_ptr<Medicine>>& getMedicinesRef() { return medicines; }
 
     std::string getName() const;
     int getCount() const;
@@ -33,4 +30,6 @@ public:
 
     PharmacyWarehouse& operator+=(std::shared_ptr<Medicine> med);
     PharmacyWarehouse& operator-=(std::shared_ptr<Medicine> med);
+
+    const std::vector<std::shared_ptr<Medicine>>& getMedicines() const { return medicines; }
 };

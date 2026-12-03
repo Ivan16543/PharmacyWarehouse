@@ -4,6 +4,7 @@
 #include <stdexcept>
 #include <memory> 
 #include <vector>
+
 #include "include/Medicine.h"
 #include "include/RefrigeratedMedicine.h"
 #include "include/OintmentMedicine.h"
@@ -59,7 +60,6 @@ void medicineSubMenu(PharmacyWarehouse& warehouse) {
     do {
         printMedicineMenu();
         choice = readInt("Your choice: ");
-
         switch (choice) {
         case 1: {
             cout << "\n--- Create Refrigerated Medicine ---\n";
@@ -136,11 +136,11 @@ void medicineSubMenu(PharmacyWarehouse& warehouse) {
 }
 
 void demonstratePolymorphism(const PharmacyWarehouse& warehouse) {
-    cout << "\n--- Polymorphism Demonstration ---\n";
+    cout << "\n--- Polymorphism Demonstration (Lab 4) ---\n";
     cout << "Iterating through warehouse collection:\n";
     warehouse.printStockReport(); 
     
-    cout << "\n--- Specific polymorphic actions ---\n";
+    cout << "\n--- Specific polymorphic actions (Demo) ---\n";
     vector<shared_ptr<Medicine>> demoCollection;
     
     demoCollection.push_back(make_shared<RefrigeratedMedicine>(RefrigeratedInfo{"Vaccine", "Pfizer", "VF-01", "01.01.2027", "Rx", 10, 5.0, "No", 30}));
@@ -200,11 +200,10 @@ void warehouseSubMenu(PharmacyWarehouse& warehouse) {
     } while (choice != 0);
 }
 
-
 void demonstrateTemplates(const PharmacyWarehouse& warehouse) {
     cout << "\n--- Template Demonstration ---\n";
 
-    cout << "\n--- Collection of INTs ---\n";
+    cout << "\n--- Collection of int ---\n";
     Collection<int> intColl;
     intColl.add(10);
     intColl.add(20);
@@ -212,7 +211,7 @@ void demonstrateTemplates(const PharmacyWarehouse& warehouse) {
     intColl.print();
     cout << "  Index of 20: " << intColl.find(20) << "\n";
 
-    cout << "\n--- Collection of STRINGs ---\n";
+    cout << "\n--- Collection of string ---\n";
     Collection<string> strColl;
     strColl.add("Aspirin");
     strColl.add("Paracetamol");
@@ -220,15 +219,18 @@ void demonstrateTemplates(const PharmacyWarehouse& warehouse) {
     strColl.print();
     cout << "  Index of 'Paracetamol': " << strColl.find("Paracetamol") << "\n";
 
-    cout << "\n--- Collection of MEDICINE (Custom Type) ---\n";
+    cout << "\n--- Collection of medicine (Custom Type) ---\n";
     Collection<shared_ptr<Medicine>> medColl;
     
-    auto& stock = const_cast<PharmacyWarehouse&>(warehouse).getMedicinesRef();
+    const auto& stock = warehouse.getMedicines();
+    
     if (stock.empty()) {
         cout << "  (Warehouse is empty, adding a dummy to demo)\n";
         medColl.add(make_shared<RefrigeratedMedicine>(RefrigeratedInfo{"Vaccine", "Pfizer", "VF-01", "01.01.2027", "Rx", 10, 5.0, "No", 30}));
     } else {
-        for (auto& m : stock) medColl.add(m);
+        for (const auto& m : stock) {
+            medColl.add(m);
+        }
     }
 
     for (size_t i = 0; i < medColl.size(); ++i) {
@@ -237,10 +239,11 @@ void demonstrateTemplates(const PharmacyWarehouse& warehouse) {
 
     cout << "\n--- Template Function: Find First by Criteria (int) ---\n";
     try {
-        int found = findFirstByCriteria(intColl, [](int x) { return x > 15; });
+        auto criteria = [](int x) { return x > 15; };
+        int found = findFirstByCriteria(intColl, criteria);
         cout << "  First int > 15: " << found << "\n";
-    } catch (const exception& e) {
-        cout << "  " << e.what() << "\n";
+    } catch (const CollectionError& e) { 
+        cout << "  Error: " << e.what() << "\n";
     }
 }
 
