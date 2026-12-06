@@ -1,6 +1,7 @@
 #pragma once
 #include <vector>
 #include <iostream>
+#include <string>
 #include "IndexError.h"
 #include "NotFoundError.h"
 #include "EmptyCollectionError.h"
@@ -23,8 +24,9 @@ public:
         return items[index];
     }
 
+    // Sonar fix: метод find теперь возвращает const T*
     template <typename Predicate>
-    T* find(Predicate condition) {
+    const T* find(Predicate condition) const {
         for (size_t i = 0; i < items.size(); ++i) {
             if (condition(items[i])) return &items[i];
         }
