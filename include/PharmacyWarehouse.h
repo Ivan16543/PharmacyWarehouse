@@ -4,6 +4,8 @@
 #include <vector>
 #include <memory>
 #include "Medicine.h"
+#include "OverflowError.h"
+#include "NotFoundError.h"
 
 class PharmacyWarehouse {
 private:
@@ -13,23 +15,13 @@ private:
 
 public:
     explicit PharmacyWarehouse(std::string_view name);
-
     std::string getName() const;
     int getCount() const;
-
     void addMedicine(std::shared_ptr<Medicine> m);
     std::shared_ptr<Medicine> findByName(std::string_view n);
-
     bool issueMedicine(std::string_view n, int count);
     void receiveMedicine(std::string_view n, int count);
     int removeExpired();
-
     void printStockReport() const;
-    void printExpired() const;
-    void printAvailable() const;
-
-    PharmacyWarehouse& operator+=(std::shared_ptr<Medicine> med);
-    PharmacyWarehouse& operator-=(std::shared_ptr<Medicine> med);
-
     const std::vector<std::shared_ptr<Medicine>>& getMedicines() const { return medicines; }
 };

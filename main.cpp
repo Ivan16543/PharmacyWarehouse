@@ -47,6 +47,9 @@ string readLine(const string& prompt) {
     return value;
 }
 
+// ==========================================
+// МЕНЮ 1: ДОБАВЛЕНИЕ ПРЕПАРАТА
+// ==========================================
 void printMedicineMenu() {
     cout << "\nMENU: ADD MEDICINE\n";
     cout << "  1. Add Refrigerated Medicine\n";
@@ -60,6 +63,7 @@ void medicineSubMenu(PharmacyWarehouse& warehouse) {
     do {
         printMedicineMenu();
         choice = readInt("Your choice: ");
+
         switch (choice) {
         case 1: {
             cout << "\n--- Create Refrigerated Medicine ---\n";
@@ -69,7 +73,7 @@ void medicineSubMenu(PharmacyWarehouse& warehouse) {
             info.serie = readLine("Series: ");
             info.exp   = readLine("Expiry date (DD.MM.YYYY): ");
             info.cat   = readLine("Category: ");
-            info.packs = readInt("Number of packs: ");
+            info.packs = readInt("Number of packs (try -5 to trigger error): "); // ПОДСКАЗКА ДЛЯ ЗАЩИТЫ
             info.temp  = readDouble("Temperature (C): ");
             info.openingDate = readLine("Opening date (DD.MM.YYYY) or 'No': ");
             info.shelfLifeDays = readInt("Shelf life after opening (days): ");
@@ -77,7 +81,13 @@ void medicineSubMenu(PharmacyWarehouse& warehouse) {
                 auto p = make_shared<RefrigeratedMedicine>(info);
                 warehouse.addMedicine(p);
                 cout << "  [OK] Added to warehouse.\n";
-            } catch (const MedicineError& e) { cout << "  ERROR: " << e.what() << "\n"; }
+            } 
+            catch (const InvalidDataError& e) {
+                cout << "  [CAUGHT InvalidDataError] " << e.what() << "\n";
+            }
+            catch (const exception& e) {
+                cout << "  [ERROR] " << e.what() << "\n";
+            }
             break;
         }
         case 2: {
@@ -95,7 +105,10 @@ void medicineSubMenu(PharmacyWarehouse& warehouse) {
                 auto p = make_shared<OintmentMedicine>(info);
                 warehouse.addMedicine(p);
                 cout << "  [OK] Added to warehouse.\n";
-            } catch (const MedicineError& e) { cout << "  ERROR: " << e.what() << "\n"; }
+            } 
+            catch (const exception& e) {
+                cout << "  [ERROR] " << e.what() << "\n";
+            }
             break;
         }
         case 3: {
@@ -110,10 +123,9 @@ void medicineSubMenu(PharmacyWarehouse& warehouse) {
             info.temp  = readDouble("Temperature (C): ");
             
             cout << "Select usage type:\n";
-            cout << "  1. Injection (needs syringe)\n";
-            cout << "  2. IV Drip (needs IV bag)\n";
-            cout << "  3. Spray / Drops (no equipment)\n";
-            
+            cout << "  1. Injection\n";
+            cout << "  2. IV Drip\n";
+            cout << "  3. Spray\n";
             if (int uChoice = readInt("Your choice (1-3): "); uChoice == 1) {
                 info.usageType = "Injection";
             } else if (uChoice == 2) {
@@ -126,7 +138,10 @@ void medicineSubMenu(PharmacyWarehouse& warehouse) {
                 auto p = make_shared<LiquidMedicine>(info);
                 warehouse.addMedicine(p);
                 cout << "  [OK] Added to warehouse.\n";
-            } catch (const MedicineError& e) { cout << "  ERROR: " << e.what() << "\n"; }
+            } 
+            catch (const exception& e) {
+                cout << "  [ERROR] " << e.what() << "\n";
+            }
             break;
         }
         case 0: break;
@@ -135,9 +150,11 @@ void medicineSubMenu(PharmacyWarehouse& warehouse) {
     } while (choice != 0);
 }
 
+// ==========================================
+// МЕНЮ 2: УПРАВЛЕНИЕ СКЛАДОМ (ЛАБА 4 и 6)
+// ==========================================
 void demonstratePolymorphism(const PharmacyWarehouse& warehouse) {
     cout << "\n--- Polymorphism Demonstration (Lab 4) ---\n";
-    cout << "Iterating through warehouse collection:\n";
     warehouse.printStockReport(); 
     
     cout << "\n--- Specific polymorphic actions (Demo) ---\n";
@@ -155,13 +172,111 @@ void demonstratePolymorphism(const PharmacyWarehouse& warehouse) {
     cout << "----------------------------------------\n";
 }
 
+void demonstrateExceptions(PharmacyWarehouse& warehouse) {
+    int choice = -1;
+    do {
+        cout << "\n--- Exception Handling Demonstration (Lab 6) ---\n";
+        cout << "Choose an error to test (break the program intentionally):\n";
+        cout << "  1. Create medicine with negative packs (InvalidDataError)\n";
+        cout << "  2. Issue an expired medicine (ExpiredError)\n";
+        cout << "  3. Find non-existent medicine (NotFoundError)\n";
+        cout << "  4. Get element by wrong index in Collection (IndexError)\n";
+        cout << "  5. Get first element from empty Collection (EmptyCollectionError)\n";
+        cout << "  6. Overflow warehouse capacity (OverflowError)\n";
+        cout << "  0. Back\n";
+        
+        choice = readInt("Your choice: ");
+
+        switch (choice) {
+        case 1: {
+            cout << "\nEnter data for a new medicine.\n";
+            string name = readLine("Name: ");
+            int packs = readInt("Number of packs (try -5): ");
+            try {
+                // ИСПРАВЛЕНО: создаем RefrigeratedMedicine (наследника), а не Medicine
+                RefrigeratedInfo info{name, "Test", "T-01", "01.01.2030", "Rx", packs, 20.0, "No", 30};
+                auto m = make_shared<RefrigeratedMedicine>(info);
+                cout << "  [OK] Created successfully. (No error)\n";
+            } catch (const InvalidDataError& e) {
+                cout << "  [CAUGHT InvalidDataError] " << e.what() << "\n";
+            }
+            break;
+        }
+        case 2: {
+            cout << "\nCreating expired medicine (date 01.01.2020) and trying to issue...\n";
+            try {
+                // ИСПРАВЛЕНО: создаем наследника с просроченной датой
+                RefrigeratedInfo info{"OldVaccine", "Test", "S-OLD", "01.01.2020", "Rx", 10, 20.0, "No", 30};
+                auto oldMed = make_shared<RefrigeratedMedicine>(info);
+                oldMed->issue(1); // Будет ошибка ExpiredError
+                cout << "  [OK] Issued successfully. (No error)\n";
+            } catch (const ExpiredError& e) {
+                cout << "  [CAUGHT ExpiredError] " << e.what() << "\n";
+            }
+            break;
+        }
+        case 3: {
+            cout << "\nEnter name to find (try 'NonExistent'):\n";
+            string name = readLine("Name: ");
+            try {
+                auto m = warehouse.findByName(name);
+                cout << "  Found: " << m->getName() << "\n";
+            } catch (const NotFoundError& e) {
+                cout << "  [CAUGHT NotFoundError] " << e.what() << "\n";
+            }
+            break;
+        }
+        case 4: {
+            cout << "\nTesting Collection get() with bad index...\n";
+            Collection<int> coll;
+            coll.add(10);
+            int index = readInt("Enter index (size is 1, try 5): ");
+            try {
+                cout << "  Element: " << coll.get(index) << "\n";
+            } catch (const IndexError& e) {
+                cout << "  [CAUGHT IndexError] " << e.what() << "\n";
+            }
+            break;
+        }
+        case 5: {
+            cout << "\nTesting Collection first() on empty collection...\n";
+            Collection<int> emptyColl;
+            try {
+                cout << "  First element: " << emptyColl.first() << "\n";
+            } catch (const EmptyCollectionError& e) {
+                cout << "  [CAUGHT EmptyCollectionError] " << e.what() << "\n";
+            }
+            break;
+        }
+        case 6: {
+            cout << "\nFilling warehouse to the limit (limit is 100)...\n";
+            PharmacyWarehouse fullWh("Overflow Test");
+            try {
+                for (int i = 0; i < 101; ++i) { 
+                    // ИСПРАВЛЕНО: используем наследника
+                    RefrigeratedInfo info{"Med", "P", "S", "01.01.2030", "Rx", 1, 20.0, "No", 30};
+                    fullWh.addMedicine(make_shared<RefrigeratedMedicine>(info));
+                }
+                cout << "  [OK] Filled successfully. (No error)\n";
+            } catch (const OverflowError& e) {
+                cout << "  [CAUGHT OverflowError] " << e.what() << "\n";
+            }
+            break;
+        }
+        case 0: break;
+        default: cout << "  [!] Invalid choice.\n"; break;
+        }
+    } while (choice != 0);
+}
+
 void printWarehouseMenu() {
     cout << "\nMENU: WAREHOUSE\n";
     cout << "  1. Show all medicines\n";
     cout << "  2. Find medicine by name\n";
     cout << "  3. Issue medicine\n";
     cout << "  4. Dispose expired medicines\n";
-    cout << "  5. Demonstrate Polymorphism\n";
+    cout << "  5. Demonstrate Polymorphism (Lab 4)\n";
+    cout << "  6. Demonstrate Exception Handling (Lab 6)\n";
     cout << "  0. Back\n";
 }
 
@@ -175,8 +290,12 @@ void warehouseSubMenu(PharmacyWarehouse& warehouse) {
         case 1: warehouse.printStockReport(); break;
         case 2: {
             string name = readLine("Name: ");
-            if (auto m = warehouse.findByName(name)) { m->printInfo(); }
-            else { cout << "  Not found.\n"; }
+            try {
+                auto m = warehouse.findByName(name);
+                m->printInfo();
+            } catch (const exception& e) {
+                cout << "  [CAUGHT] " << e.what() << "\n";
+            }
             break;
         }
         case 3: {
@@ -185,7 +304,10 @@ void warehouseSubMenu(PharmacyWarehouse& warehouse) {
             try {
                 warehouse.issueMedicine(name, cnt);
                 cout << "  [OK] Issued.\n";
-            } catch (const MedicineError& e) { cout << "  ERROR: " << e.what() << "\n"; }
+            } 
+            catch (const exception& e) {
+                cout << "  [CAUGHT] " << e.what() << "\n";
+            }
             break;
         }
         case 4: {
@@ -194,62 +316,78 @@ void warehouseSubMenu(PharmacyWarehouse& warehouse) {
             break;
         }
         case 5: demonstratePolymorphism(warehouse); break; 
+        case 6: demonstrateExceptions(warehouse); break;
         case 0: break;
         default: cout << "  [!] Invalid choice.\n"; break;
         }
     } while (choice != 0);
 }
 
+// ==========================================
+// МЕНЮ 3: ДЕМОНСТРАЦИЯ ШАБЛОНОВ (ЛАБА 5)
+// ==========================================
 void demonstrateTemplates(const PharmacyWarehouse& warehouse) {
-    cout << "\n--- Template Demonstration ---\n";
+    cout << "\n--- Template Demonstration (Lab 5) ---\n";
 
-    cout << "\n--- Collection of int ---\n";
     Collection<int> intColl;
     intColl.add(10);
     intColl.add(20);
     intColl.add(30);
-    intColl.print();
-    cout << "  Index of 20: " << intColl.find(20) << "\n";
+    intColl.add(40);
 
-    cout << "\n--- Collection of string ---\n";
+    cout << "\n--- Original Collection ---\n";
+    intColl.print();
+
+    cout << "\n--- get(2) (element at index 2) ---\n";
+    try {
+        cout << "  Element: " << intColl.get(2) << "\n";
+    } catch (const exception& e) {
+        cout << "  [CAUGHT] " << e.what() << "\n";
+    }
+
+    cout << "\n--- removeAt(1) (removing 20) ---\n";
+    try {
+        intColl.removeAt(1);
+    } catch (const exception& e) {
+        cout << "  [CAUGHT] " << e.what() << "\n";
+    }
+    intColl.print();
+
+    cout << "\n--- find(x > 25) ---\n";
+    try {
+        int* found = intColl.find([](int x) { return x > 25; });
+        cout << "  Found: " << *found << "\n";
+    } catch (const exception& e) {
+        cout << "  [CAUGHT] " << e.what() << "\n";
+    }
+
+    cout << "\n--- Collection of STRINGs ---\n";
     Collection<string> strColl;
     strColl.add("Aspirin");
     strColl.add("Paracetamol");
-    strColl.add("Ibuprofen");
     strColl.print();
-    cout << "  Index of 'Paracetamol': " << strColl.find("Paracetamol") << "\n";
 
-    cout << "\n--- Collection of medicine (Custom Type) ---\n";
+    cout << "\n--- Collection of MEDICINE (Custom Type) ---\n";
     Collection<shared_ptr<Medicine>> medColl;
-    
     if (const auto& stock = warehouse.getMedicines(); stock.empty()) {
-        cout << "  (Warehouse is empty, adding a dummy to demo)\n";
         medColl.add(make_shared<RefrigeratedMedicine>(RefrigeratedInfo{"Vaccine", "Pfizer", "VF-01", "01.01.2027", "Rx", 10, 5.0, "No", 30}));
     } else {
-        for (const auto& m : stock) {
-            medColl.add(m);
-        }
+        for (const auto& m : stock) medColl.add(m);
     }
 
     for (size_t i = 0; i < medColl.size(); ++i) {
         cout << "  [" << i << "] " << medColl.get(i)->getName() << "\n";
     }
-
-    cout << "\n--- Template Function: Find First by Criteria (int) ---\n";
-    try {
-        auto criteria = [](int x) { return x > 15; };
-        int found = findFirstByCriteria(intColl, criteria);
-        cout << "  First int > 15: " << found << "\n";
-    } catch (const CollectionError& e) { 
-        cout << "  Error: " << e.what() << "\n";
-    }
 }
 
+// ==========================================
+// ГЛАВНОЕ МЕНЮ
+// ==========================================
 void printMainMenu() {
     cout << "\nMAIN MENU\n";
     cout << "  1. Add Medicine to Warehouse\n";
-    cout << "  2. Warehouse Management\n";
-    cout << "  3. Template Demonstration\n";
+    cout << "  2. Warehouse Management (Lab 4 & 6)\n";
+    cout << "  3. Template Demonstration (Lab 5)\n";
     cout << "  0. Exit\n";
 }
 

@@ -1,13 +1,10 @@
 #pragma once
 #include <string>
 #include <string_view>
-#include <stdexcept>
 #include <iostream>
 
-class MedicineError : public std::runtime_error {
-public:
-    using std::runtime_error::runtime_error; 
-};
+#include "InvalidDataError.h"
+#include "ExpiredError.h"
 
 class Medicine {
 private: 
@@ -51,8 +48,8 @@ public:
     void receive(int count);
 
     bool operator==(const Medicine& other) const; 
-    bool operator<(const Medicine& other) const;  //NOSONAR
-    bool operator>(const Medicine& other) const; // NOSONAR
+    bool operator<(const Medicine& other) const; //NOSONAR 
+    bool operator>(const Medicine& other) const; //NOSONAR
 
     friend std::ostream& operator<<(std::ostream& os, const Medicine& med) {
         os << "Medicine: " << med.name << " (" << med.category << ")\n"
