@@ -19,7 +19,7 @@ string RefrigeratedMedicine::getActionAdvice() const {
     return "Refrigerated.";
 }
 
-bool RefrigeratedMedicine::isUsableAfterOpening() const { return true; /* Упрощенно */ }
+bool RefrigeratedMedicine::isUsableAfterOpening() const { return true;  }
 
 void RefrigeratedMedicine::printInfo() const {
     Medicine::printInfo();

@@ -47,10 +47,6 @@ string readLine(const string& prompt) {
     return value;
 }
 
-// ==========================================
-// ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ ДЛЯ ДОБАВЛЕНИЯ
-// ==========================================
-
 void addRefrigeratedMedicine(PharmacyWarehouse& warehouse) {
     cout << "\n--- Create Refrigerated Medicine ---\n";
     RefrigeratedInfo info;
@@ -136,9 +132,6 @@ void addLiquidMedicine(PharmacyWarehouse& warehouse) {
     }
 }
 
-// ==========================================
-// МЕНЮ 1: ДОБАВЛЕНИЕ ПРЕПАРАТА
-// ==========================================
 void printMedicineMenu() {
     cout << "\nMENU: ADD MEDICINE\n";
     cout << "  1. Add Refrigerated Medicine\n";
@@ -163,9 +156,6 @@ void medicineSubMenu(PharmacyWarehouse& warehouse) {
     } while (choice != 0);
 }
 
-// ==========================================
-// МЕНЮ 2: УПРАВЛЕНИЕ СКЛАДОМ (ЛАБА 4 и 6)
-// ==========================================
 void demonstratePolymorphism(const PharmacyWarehouse& warehouse) {
     cout << "\n--- Polymorphism Demonstration (Lab 4) ---\n";
     warehouse.printStockReport(); 
@@ -188,7 +178,7 @@ void demonstratePolymorphism(const PharmacyWarehouse& warehouse) {
 void demonstrateExceptions(PharmacyWarehouse& warehouse) {
     int choice = -1;
     do {
-        cout << "\n--- Exception Handling Demonstration (Lab 6) ---\n";
+        cout << "\n--- Exception Handling Demonstration ---\n";
         cout << "Choose an error to test:\n";
         cout << "  1. InvalidDataError (Negative packs)\n";
         cout << "  2. ExpiredError (Expired medicine)\n";
@@ -279,8 +269,8 @@ void printWarehouseMenu() {
     cout << "  2. Find medicine by name\n";
     cout << "  3. Issue medicine\n";
     cout << "  4. Dispose expired medicines\n";
-    cout << "  5. Demonstrate Polymorphism (Lab 4)\n";
-    cout << "  6. Demonstrate Exception Handling (Lab 6)\n";
+    cout << "  5. Demonstrate Polymorphism\n";
+    cout << "  6. Demonstrate Exception Handling\n";
     cout << "  0. Back\n";
 }
 
@@ -333,11 +323,8 @@ void warehouseSubMenu(PharmacyWarehouse& warehouse) {
     } while (choice != 0);
 }
 
-// ==========================================
-// МЕНЮ 3: ДЕМОНСТРАЦИЯ ШАБЛОНОВ (ЛАБА 5)
-// ==========================================
 void demonstrateTemplates(const PharmacyWarehouse& warehouse) {
-    cout << "\n--- Template Demonstration (Lab 5) ---\n";
+    cout << "\n--- Template Demonstration ---\n";
 
     Collection<int> intColl;
     intColl.add(10);
@@ -365,7 +352,6 @@ void demonstrateTemplates(const PharmacyWarehouse& warehouse) {
 
     cout << "\n--- find(x > 25) ---\n";
     try {
-        // Sonar fix: используем const int*
         const int* found = intColl.find([](int x) { return x > 25; });
         cout << "  Found: " << *found << "\n";
     } catch (const NotFoundError& e) {
@@ -391,14 +377,11 @@ void demonstrateTemplates(const PharmacyWarehouse& warehouse) {
     }
 }
 
-// ==========================================
-// ГЛАВНОЕ МЕНЮ
-// ==========================================
 void printMainMenu() {
     cout << "\nMAIN MENU\n";
     cout << "  1. Add Medicine to Warehouse\n";
-    cout << "  2. Warehouse Management (Lab 4 & 6)\n";
-    cout << "  3. Template Demonstration (Lab 5)\n";
+    cout << "  2. Warehouse Management\n";
+    cout << "  3. Template Demonstration\n";
     cout << "  0. Exit\n";
 }
 

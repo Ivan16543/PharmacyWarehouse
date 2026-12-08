@@ -24,7 +24,6 @@ public:
         return items[index];
     }
 
-    // Sonar fix: метод find теперь возвращает const T*
     template <typename Predicate>
     const T* find(Predicate condition) const {
         for (size_t i = 0; i < items.size(); ++i) {
