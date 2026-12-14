@@ -48,7 +48,7 @@ public:
     void receive(int count);
 
     bool operator==(const Medicine& other) const; 
-    bool operator<(const Medicine& other) const; //NOSONAR 
+    bool operator<(const Medicine& other) const; //NOSONAR
     bool operator>(const Medicine& other) const; //NOSONAR
 
     friend std::ostream& operator<<(std::ostream& os, const Medicine& med) {
