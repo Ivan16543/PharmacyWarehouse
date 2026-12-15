@@ -3,8 +3,8 @@
 #include <string_view>
 #include <iostream>
 
-#include "InvalidDataError.h"
-#include "ExpiredError.h"
+#include "../exceptions/InvalidDataError.h"
+#include "../exceptions/ExpiredError.h"
 
 class Medicine {
 private: 

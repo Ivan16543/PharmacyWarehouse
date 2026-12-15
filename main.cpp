@@ -324,7 +324,7 @@ void warehouseSubMenu(PharmacyWarehouse& warehouse) {
 }
 
 void demonstrateTemplates(const PharmacyWarehouse& warehouse) {
-    cout << "\n--- Template Demonstration ---\n";
+    cout << "\n--- Template Demonstration (Lab 5) ---\n";
 
     Collection<int> intColl;
     intColl.add(10);
@@ -365,15 +365,15 @@ void demonstrateTemplates(const PharmacyWarehouse& warehouse) {
     strColl.print();
 
     cout << "\n--- Collection of MEDICINE (Custom Type) ---\n";
-    Collection<shared_ptr<Medicine>> medColl;
-    if (const auto& stock = warehouse.getMedicines(); stock.empty()) {
-        medColl.add(make_shared<RefrigeratedMedicine>(RefrigeratedInfo{"Vaccine", "Pfizer", "VF-01", "01.01.2027", "Rx", 10, 5.0, "No", 30}));
+    
+    const auto& medColl = warehouse.getMedicines();
+    
+    if (medColl.size() == 0) {
+        cout << "  (Warehouse is empty, no medicines to show)\n";
     } else {
-        for (const auto& m : stock) medColl.add(m);
-    }
-
-    for (size_t i = 0; i < medColl.size(); ++i) {
-        cout << "  [" << i << "] " << medColl.get(i)->getName() << "\n";
+        for (size_t i = 0; i < medColl.size(); ++i) {
+            cout << "  [" << i << "] " << medColl.get(i)->getName() << "\n";
+        }
     }
 }
 

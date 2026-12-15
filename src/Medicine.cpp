@@ -1,6 +1,6 @@
 #include "../include/Medicine.h"
-#include "../include/InvalidDataError.h"
-#include "../include/ExpiredError.h"
+#include "../exceptions/InvalidDataError.h"
+#include "../exceptions/ExpiredError.h"
 
 #include <chrono>
 #include <ctime>

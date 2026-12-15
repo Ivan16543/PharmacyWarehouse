@@ -3,9 +3,9 @@
 #include <iostream>
 #include <string>
 
-#include "IndexError.h"
-#include "NotFoundError.h"
-#include "EmptyCollectionError.h"
+#include "../exceptions/IndexError.h"
+#include "../exceptions/NotFoundError.h"
+#include "../exceptions/EmptyCollectionError.h"
 
 template <typename T>
 class Collection {
