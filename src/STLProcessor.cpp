@@ -1,21 +1,14 @@
 #include "../include/STLProcessor.h"
-#include "../include/RefrigeratedMedicine.h"
-#include "../include/OintmentMedicine.h"
-#include "../include/LiquidMedicine.h"
 #include <algorithm>
 #include <numeric>
-#include <iostream>
-#include <map>
-#include <set>
-#include <list>
 #include <iterator>
+#include <iostream>
 
 using namespace std;
 
-// 1. Группировка по категориям (map)
-map<string, vector<shared_ptr<Medicine>>>
+map<string, vector<shared_ptr<Medicine>>, less<>>
 STLProcessor::groupByCategory(const PharmacyWarehouse& warehouse) {
-    map<string, vector<shared_ptr<Medicine>>> groups;
+    map<string, vector<shared_ptr<Medicine>>, less<>> groups;
     const auto& meds = warehouse.getMedicines();
 
     for (size_t i = 0; i < meds.size(); ++i) {
@@ -25,9 +18,8 @@ STLProcessor::groupByCategory(const PharmacyWarehouse& warehouse) {
     return groups;
 }
 
-// 2. Уникальные производители (set)
-set<string> STLProcessor::getUniqueManufacturers(const PharmacyWarehouse& warehouse) {
-    set<string> manufacturers;
+set<string, less<>> STLProcessor::getUniqueManufacturers(const PharmacyWarehouse& warehouse) {
+    set<string, less<>> manufacturers;
     const auto& meds = warehouse.getMedicines();
 
     for (size_t i = 0; i < meds.size(); ++i) {
@@ -36,7 +28,6 @@ set<string> STLProcessor::getUniqueManufacturers(const PharmacyWarehouse& wareho
     return manufacturers;
 }
 
-// 3. Сортировка по количеству упаковок (sort + лямбда)
 vector<shared_ptr<Medicine>>
 STLProcessor::sortByPacks(const PharmacyWarehouse& warehouse, bool ascending) {
     vector<shared_ptr<Medicine>> result;
@@ -58,7 +49,6 @@ STLProcessor::sortByPacks(const PharmacyWarehouse& warehouse, bool ascending) {
     return result;
 }
 
-// 4. Поиск по критерию (find_if)
 vector<shared_ptr<Medicine>>
 STLProcessor::findByMinPacks(const PharmacyWarehouse& warehouse, int minPacks) {
     vector<shared_ptr<Medicine>> source;
@@ -69,7 +59,6 @@ STLProcessor::findByMinPacks(const PharmacyWarehouse& warehouse, int minPacks) {
         source.push_back(meds.get(i));
     }
 
-    // Используем find_if в цикле (каждый раз ищем следующий подходящий)
     auto it = source.begin();
     while ((it = find_if(it, source.end(), [minPacks](const auto& m) {
         return m->getPacks() >= minPacks;
@@ -81,7 +70,6 @@ STLProcessor::findByMinPacks(const PharmacyWarehouse& warehouse, int minPacks) {
     return result;
 }
 
-// 5. Подсчёт по категории (count_if)
 int STLProcessor::countByCategory(const PharmacyWarehouse& warehouse, string_view category) {
     const auto& meds = warehouse.getMedicines();
     vector<shared_ptr<Medicine>> source;
@@ -96,7 +84,6 @@ int STLProcessor::countByCategory(const PharmacyWarehouse& warehouse, string_vie
         }));
 }
 
-// 6. Мин/макс количество упаковок (minmax_element)
 pair<int, int> STLProcessor::getMinMaxPacks(const PharmacyWarehouse& warehouse) {
     const auto& meds = warehouse.getMedicines();
     if (meds.size() == 0) return {0, 0};
@@ -106,11 +93,11 @@ pair<int, int> STLProcessor::getMinMaxPacks(const PharmacyWarehouse& warehouse) 
         packs.push_back(meds.get(i)->getPacks());
     }
 
-    auto [minIt, maxIt] = minmax_element(packs.begin(), packs.end());
+    auto minIt = min_element(packs.begin(), packs.end());
+    auto maxIt = max_element(packs.begin(), packs.end());
     return {*minIt, *maxIt};
 }
 
-// 7. Среднее количество упаковок (accumulate)
 double STLProcessor::getAveragePacks(const PharmacyWarehouse& warehouse) {
     const auto& meds = warehouse.getMedicines();
     if (meds.size() == 0) return 0.0;
@@ -122,7 +109,6 @@ double STLProcessor::getAveragePacks(const PharmacyWarehouse& warehouse) {
     return static_cast<double>(sum) / static_cast<double>(meds.size());
 }
 
-// 8. Список просроченных (list + copy_if)
 list<shared_ptr<Medicine>>
 STLProcessor::getExpiredList(const PharmacyWarehouse& warehouse) {
     const auto& meds = warehouse.getMedicines();
