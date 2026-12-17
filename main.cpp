@@ -14,6 +14,7 @@
 #include "include/Collection.h"
 #include "include/TemplateUtils.h"
 #include "include/FileManager.h"
+#include "exceptions/PharmacyException.h"
 
 using namespace std;
 
@@ -395,16 +396,28 @@ void fileSubMenu(PharmacyWarehouse& warehouse) {
         choice = readInt("Choice: ");
         switch (choice) {
         case 1:
-            try { FileManager::saveToFile(warehouse, "save.txt"); cout << "  Data saved successfully.\n"; }
-            catch (const exception& e) { cout << "  [ERROR] " << e.what() << "\n"; }
+            try {
+                FileManager::saveToFile(warehouse, "save.txt");
+                cout << "  Data saved successfully.\n";
+            } catch (const PharmacyException& e) {   // <-- конкретное
+                cout << "  [ERROR] " << e.what() << "\n";
+            }
             break;
         case 2:
-            try { FileManager::loadFromFile(warehouse, "save.txt"); cout << "  Data loaded successfully.\n"; }
-            catch (const exception& e) { cout << "  [ERROR] " << e.what() << "\n"; }
+            try {
+                FileManager::loadFromFile(warehouse, "save.txt");
+                cout << "  Data loaded successfully.\n";
+            } catch (const PharmacyException& e) {   // <-- конкретное
+                cout << "  [ERROR] " << e.what() << "\n";
+            }
             break;
         case 3:
-            try { FileManager::generateReport(warehouse, "report.txt"); cout << "  Report generated successfully.\n"; }
-            catch (const exception& e) { cout << "  [ERROR] " << e.what() << "\n"; }
+            try {
+                FileManager::generateReport(warehouse, "report.txt");
+                cout << "  Report generated successfully.\n";
+            } catch (const PharmacyException& e) {   // <-- конкретное
+                cout << "  [ERROR] " << e.what() << "\n";
+            }
             break;
         case 4: {
             ifstream log("log.txt");

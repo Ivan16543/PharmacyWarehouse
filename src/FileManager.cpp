@@ -5,25 +5,33 @@
 #include "../exceptions/InvalidDataError.h"
 #include "../exceptions/NotFoundError.h"
 #include "../exceptions/OverflowError.h"
+#include "../exceptions/PharmacyException.h"
 
 #include <fstream>
 #include <iostream>
 #include <sstream>
-#include <ctime>
+#include <chrono>
+#include <iomanip>
 #include <map>
 
 using namespace std;
 
 // ==========================================
-// ЛОГИРОВАНИЕ
+// ВСПОМОГАТЕЛЬНАЯ ФУНКЦИЯ ДЛЯ ВРЕМЕНИ
 // ==========================================
 static string getCurrentTime() {
-    time_t now = time(nullptr);
-    string t = ctime(&now);
-    if (!t.empty() && t.back() == '\n') t.pop_back();
-    return t;
+    auto now = chrono::system_clock::now();
+    time_t t = chrono::system_clock::to_time_t(now);
+    struct tm tm_buf;
+    localtime_s(&tm_buf, &t);
+    ostringstream oss;
+    oss << put_time(&tm_buf, "%Y-%m-%d %H:%M:%S");
+    return oss.str();
 }
 
+// ==========================================
+// ЛОГИРОВАНИЕ
+// ==========================================
 void FileManager::logAction(const string& action, const string& filename) {
     ofstream file(filename, ios::app);
     if (file.is_open()) {
@@ -69,7 +77,7 @@ void FileManager::saveToFile(const PharmacyWarehouse& warehouse, const string& f
     ofstream out(filename);
     if (!out.is_open()) {
         logError("Cannot open file for writing: " + filename);
-        throw runtime_error("Could not open file for writing: " + filename);
+        throw PharmacyException("Could not open file for writing: " + filename);
     }
 
     logAction("Saving warehouse to " + filename);
@@ -91,7 +99,6 @@ void FileManager::saveToFile(const PharmacyWarehouse& warehouse, const string& f
         out << "CAT:" << med->getCategory() << "\n";
         out << "TEMP:" << med->getTemperature() << "\n";
 
-        // Высокоуровневая логика: выбираем нужную функцию
         if (type == "Refrigerated Medicine") saveRefrigerated(out, med);
         else if (type == "Ointment Medicine") saveOintment(out, med);
         else if (type == "Liquid Medicine") saveLiquid(out, med);
@@ -104,82 +111,94 @@ void FileManager::saveToFile(const PharmacyWarehouse& warehouse, const string& f
 }
 
 // ==========================================
-// ЗАГРУЗКА
+// ПРОВЕРКА ЗАГОЛОВКА ФАЙЛА
+// ==========================================
+static void checkHeader(ifstream& in, const string& filename) {
+    string header;
+    if (!getline(in, header) || header.find("WAREHOUSE:") != 0) {
+        FileManager::logError("File is corrupted: missing WAREHOUSE header in " + filename);
+        throw PharmacyException("File is corrupted: missing WAREHOUSE header");
+    }
+
+    string countLine;
+    if (!getline(in, countLine) || countLine.find("COUNT:") != 0) {
+        FileManager::logError("File is corrupted: missing COUNT header in " + filename);
+        throw PharmacyException("File is corrupted: missing COUNT header");
+    }
+}
+
+// ==========================================
+// ЗАГРУЗКА ОДНОГО ПРЕПАРАТА
+// ==========================================
+static void loadMedicine(PharmacyWarehouse& warehouse, const string& type,
+                         const map<string, string, less<>>& fields) {
+    try {
+        if (type == "Refrigerated Medicine") {
+            RefrigeratedInfo info{
+                fields.at("NAME"), fields.at("MANUF"), fields.at("SERIES"),
+                fields.at("EXP"), fields.at("CAT"), stoi(fields.at("PACKS")),
+                stod(fields.at("TEMP")), fields.at("OPEN_DATE"),
+                stoi(fields.at("SHELF_LIFE"))
+            };
+            warehouse.addMedicine(make_shared<RefrigeratedMedicine>(info));
+        } else if (type == "Ointment Medicine") {
+            OintmentInfo info{
+                fields.at("NAME"), fields.at("MANUF"), fields.at("SERIES"),
+                fields.at("EXP"), fields.at("CAT"), stoi(fields.at("PACKS")),
+                stod(fields.at("TEMP")), stod(fields.at("VISCOSITY"))
+            };
+            warehouse.addMedicine(make_shared<OintmentMedicine>(info));
+        } else if (type == "Liquid Medicine") {
+            LiquidInfo info{
+                fields.at("NAME"), fields.at("MANUF"), fields.at("SERIES"),
+                fields.at("EXP"), fields.at("CAT"), stoi(fields.at("PACKS")),
+                stod(fields.at("TEMP")), fields.at("USAGE_TYPE")
+            };
+            warehouse.addMedicine(make_shared<LiquidMedicine>(info));
+        }
+    } catch (const OverflowError& e) {
+        FileManager::logError("Overflow while loading: " + string(e.what()));
+        cout << "  [SKIP] Overflow: " << e.what() << "\n";
+    } catch (const InvalidDataError& e) {
+        FileManager::logError("Invalid data while loading: " + string(e.what()));
+        cout << "  [SKIP] Invalid data: " << e.what() << "\n";
+    } catch (const PharmacyException& e) {
+        FileManager::logError("Error loading medicine: " + string(e.what()));
+        cout << "  [SKIP] Error: " << e.what() << "\n";
+    }
+}
+
+// ==========================================
+// ЗАГРУЗКА ИЗ ФАЙЛА
 // ==========================================
 void FileManager::loadFromFile(PharmacyWarehouse& warehouse, const string& filename) {
     ifstream in(filename);
     if (!in.is_open()) {
         logError("Cannot open file for reading: " + filename);
-        throw runtime_error("Could not open file for reading: " + filename);
+        throw PharmacyException("Could not open file for reading: " + filename);
     }
 
     logAction("Loading warehouse from " + filename);
 
-    // Проверка корректности файла: первая строка должна быть WAREHOUSE:
-    string header;
-    if (!getline(in, header) || header.find("WAREHOUSE:") != 0) {
-        logError("File is corrupted: missing WAREHOUSE header in " + filename);
-        throw runtime_error("File is corrupted: missing WAREHOUSE header");
-    }
-
-    string countLine;
-    if (!getline(in, countLine) || countLine.find("COUNT:") != 0) {
-        logError("File is corrupted: missing COUNT header in " + filename);
-        throw runtime_error("File is corrupted: missing COUNT header");
-    }
+    checkHeader(in, filename);
 
     warehouse.clear();
 
     string line;
     while (getline(in, line)) {
-        if (line.empty()) continue;
+        if (line.empty() || line.find("TYPE:") != 0) continue;
 
-        if (line.find("TYPE:") == 0) {
-            string type = line.substr(5);
-            map<string, string> fields;
+        string type = line.substr(5);
+        map<string, string, less<>> fields;
 
-            while (getline(in, line) && line != "---") {
-                auto pos = line.find(':');
-                if (pos != string::npos) {
-                    fields[line.substr(0, pos)] = line.substr(pos + 1);
-                }
-            }
-
-            try {
-                if (type == "Refrigerated Medicine") {
-                    RefrigeratedInfo info{
-                        fields["NAME"], fields["MANUF"], fields["SERIES"],
-                        fields["EXP"], fields["CAT"], stoi(fields["PACKS"]),
-                        stod(fields["TEMP"]), fields["OPEN_DATE"],
-                        stoi(fields["SHELF_LIFE"])
-                    };
-                    warehouse.addMedicine(make_shared<RefrigeratedMedicine>(info));
-                } else if (type == "Ointment Medicine") {
-                    OintmentInfo info{
-                        fields["NAME"], fields["MANUF"], fields["SERIES"],
-                        fields["EXP"], fields["CAT"], stoi(fields["PACKS"]),
-                        stod(fields["TEMP"]), stod(fields["VISCOSITY"])
-                    };
-                    warehouse.addMedicine(make_shared<OintmentMedicine>(info));
-                } else if (type == "Liquid Medicine") {
-                    LiquidInfo info{
-                        fields["NAME"], fields["MANUF"], fields["SERIES"],
-                        fields["EXP"], fields["CAT"], stoi(fields["PACKS"]),
-                        stod(fields["TEMP"]), fields["USAGE_TYPE"]
-                    };
-                    warehouse.addMedicine(make_shared<LiquidMedicine>(info));
-                }
-            } catch (const OverflowError& e) {
-                logError("Overflow while loading: " + string(e.what()));
-                cout << "  [SKIP] Overflow: " << e.what() << "\n";
-            } catch (const InvalidDataError& e) {
-                logError("Invalid data while loading: " + string(e.what()));
-                cout << "  [SKIP] Invalid data: " << e.what() << "\n";
-            } catch (const exception& e) {
-                logError("Error loading medicine: " + string(e.what()));
-                cout << "  [SKIP] Error: " << e.what() << "\n";
+        while (getline(in, line) && line != "---") {
+            auto pos = line.find(':');
+            if (pos != string::npos) {
+                fields[line.substr(0, pos)] = line.substr(pos + 1);
             }
         }
+
+        loadMedicine(warehouse, type, fields);
     }
 
     in.close();
@@ -193,7 +212,7 @@ void FileManager::generateReport(const PharmacyWarehouse& warehouse, const strin
     ofstream out(filename);
     if (!out.is_open()) {
         logError("Cannot open report file: " + filename);
-        throw runtime_error("Could not open file for report: " + filename);
+        throw PharmacyException("Could not open file for report: " + filename);
     }
 
     logAction("Generating report " + filename);
