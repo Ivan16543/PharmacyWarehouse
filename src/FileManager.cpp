@@ -32,16 +32,16 @@ static string getCurrentTime() {
 // ==========================================
 // ЛОГИРОВАНИЕ
 // ==========================================
-void FileManager::logAction(const string& action, const string& filename) {
-    ofstream file(filename, ios::app);
+void FileManager::logAction(string_view action, string_view filename) {
+    ofstream file{string(filename), ios::app};
     if (file.is_open()) {
         file << "[" << getCurrentTime() << "] " << action << "\n";
         file.close();
     }
 }
 
-void FileManager::logError(const string& error, const string& filename) {
-    ofstream file(filename, ios::app);
+void FileManager::logError(string_view error, string_view filename) {
+    ofstream file{string(filename), ios::app};
     if (file.is_open()) {
         file << "[" << getCurrentTime() << "] [ERROR] " << error << "\n";
         file.close();
@@ -73,14 +73,14 @@ void FileManager::saveLiquid(ofstream& out, const shared_ptr<Medicine>& med) {
 // ==========================================
 // ВЫСОКОУРОВНЕВОЕ СОХРАНЕНИЕ
 // ==========================================
-void FileManager::saveToFile(const PharmacyWarehouse& warehouse, const string& filename) {
-    ofstream out(filename);
+void FileManager::saveToFile(const PharmacyWarehouse& warehouse, string_view filename) {
+    ofstream out{string(filename)};
     if (!out.is_open()) {
-        logError("Cannot open file for writing: " + filename);
-        throw PharmacyException("Could not open file for writing: " + filename);
+        logError("Cannot open file for writing: " + string(filename));
+        throw PharmacyException("Could not open file for writing: " + string(filename));
     }
 
-    logAction("Saving warehouse to " + filename);
+    logAction("Saving warehouse to " + string(filename));
 
     out << "WAREHOUSE:" << warehouse.getName() << "\n";
     const auto& meds = warehouse.getMedicines();
@@ -107,22 +107,20 @@ void FileManager::saveToFile(const PharmacyWarehouse& warehouse, const string& f
     }
 
     out.close();
-    logAction("Warehouse saved successfully to " + filename);
+    logAction("Warehouse saved successfully to " + string(filename));
 }
 
 // ==========================================
 // ПРОВЕРКА ЗАГОЛОВКА ФАЙЛА
 // ==========================================
-static void checkHeader(ifstream& in, const string& filename) {
-    string header;
-    if (!getline(in, header) || header.find("WAREHOUSE:") != 0) {
-        FileManager::logError("File is corrupted: missing WAREHOUSE header in " + filename);
+static void checkHeader(ifstream& in, string_view filename) {
+    if (string header; !getline(in, header) || header.find("WAREHOUSE:") != 0) {
+        FileManager::logError("File is corrupted: missing WAREHOUSE header in " + string(filename));
         throw PharmacyException("File is corrupted: missing WAREHOUSE header");
     }
 
-    string countLine;
-    if (!getline(in, countLine) || countLine.find("COUNT:") != 0) {
-        FileManager::logError("File is corrupted: missing COUNT header in " + filename);
+    if (string countLine; !getline(in, countLine) || countLine.find("COUNT:") != 0) {
+        FileManager::logError("File is corrupted: missing COUNT header in " + string(filename));
         throw PharmacyException("File is corrupted: missing COUNT header");
     }
 }
@@ -130,7 +128,7 @@ static void checkHeader(ifstream& in, const string& filename) {
 // ==========================================
 // ЗАГРУЗКА ОДНОГО ПРЕПАРАТА
 // ==========================================
-static void loadMedicine(PharmacyWarehouse& warehouse, const string& type,
+static void loadMedicine(PharmacyWarehouse& warehouse, string_view type,
                          const map<string, string, less<>>& fields) {
     try {
         if (type == "Refrigerated Medicine") {
@@ -171,14 +169,14 @@ static void loadMedicine(PharmacyWarehouse& warehouse, const string& type,
 // ==========================================
 // ЗАГРУЗКА ИЗ ФАЙЛА
 // ==========================================
-void FileManager::loadFromFile(PharmacyWarehouse& warehouse, const string& filename) {
-    ifstream in(filename);
+void FileManager::loadFromFile(PharmacyWarehouse& warehouse, string_view filename) {
+    ifstream in{string(filename)};
     if (!in.is_open()) {
-        logError("Cannot open file for reading: " + filename);
-        throw PharmacyException("Could not open file for reading: " + filename);
+        logError("Cannot open file for reading: " + string(filename));
+        throw PharmacyException("Could not open file for reading: " + string(filename));
     }
 
-    logAction("Loading warehouse from " + filename);
+    logAction("Loading warehouse from " + string(filename));
 
     checkHeader(in, filename);
 
@@ -202,20 +200,20 @@ void FileManager::loadFromFile(PharmacyWarehouse& warehouse, const string& filen
     }
 
     in.close();
-    logAction("Warehouse loaded successfully from " + filename);
+    logAction("Warehouse loaded successfully from " + string(filename));
 }
 
 // ==========================================
 // ОТЧЁТ
 // ==========================================
-void FileManager::generateReport(const PharmacyWarehouse& warehouse, const string& filename) {
-    ofstream out(filename);
+void FileManager::generateReport(const PharmacyWarehouse& warehouse, string_view filename) {
+    ofstream out{string(filename)};
     if (!out.is_open()) {
-        logError("Cannot open report file: " + filename);
-        throw PharmacyException("Could not open file for report: " + filename);
+        logError("Cannot open report file: " + string(filename));
+        throw PharmacyException("Could not open file for report: " + string(filename));
     }
 
-    logAction("Generating report " + filename);
+    logAction("Generating report " + string(filename));
 
     out << "================ PHARMACY WAREHOUSE REPORT ================\n\n";
     out << "Warehouse: " << warehouse.getName() << "\n";
@@ -233,5 +231,5 @@ void FileManager::generateReport(const PharmacyWarehouse& warehouse, const strin
     }
 
     out.close();
-    logAction("Report generated successfully: " + filename);
+    logAction("Report generated successfully: " + string(filename));
 }
