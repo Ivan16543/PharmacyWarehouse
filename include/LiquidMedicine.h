@@ -17,6 +17,7 @@ private:
     std::string usageType;
 
 public:
+    std::string getUsageType() const { return usageType; }
     explicit LiquidMedicine(const LiquidInfo& info);
     std::string getType() const override;
     std::string getActionAdvice() const override;

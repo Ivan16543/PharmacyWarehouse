@@ -1,3 +1,4 @@
+#include <fstream> 
 #include <iostream>
 #include <string>
 #include <limits>
@@ -12,6 +13,7 @@
 #include "include/PharmacyWarehouse.h"
 #include "include/Collection.h"
 #include "include/TemplateUtils.h"
+#include "include/FileManager.h"
 
 using namespace std;
 
@@ -377,29 +379,74 @@ void demonstrateTemplates(const PharmacyWarehouse& warehouse) {
     }
 }
 
+void printFileMenu() {
+    cout << "\n!FILE OPERATIONS!\n";
+    cout << "1. Save current state to file (save.txt)\n";
+    cout << "2. Load state from file (save.txt)\n";
+    cout << "3. Generate text report (report.txt)\n";
+    cout << "4. View log file (log.txt)\n";
+    cout << "0. Back\n";
+}
+
+void fileSubMenu(PharmacyWarehouse& warehouse) {
+    int choice = -1;
+    do {
+        printFileMenu();
+        choice = readInt("Choice: ");
+        switch (choice) {
+        case 1:
+            try { FileManager::saveToFile(warehouse, "save.txt"); cout << "  Data saved successfully.\n"; }
+            catch (const exception& e) { cout << "  [ERROR] " << e.what() << "\n"; }
+            break;
+        case 2:
+            try { FileManager::loadFromFile(warehouse, "save.txt"); cout << "  Data loaded successfully.\n"; }
+            catch (const exception& e) { cout << "  [ERROR] " << e.what() << "\n"; }
+            break;
+        case 3:
+            try { FileManager::generateReport(warehouse, "report.txt"); cout << "  Report generated successfully.\n"; }
+            catch (const exception& e) { cout << "  [ERROR] " << e.what() << "\n"; }
+            break;
+        case 4: {
+            ifstream log("log.txt");
+            cout << "\n--- LOG ---\n";
+            string line;
+            while (getline(log, line)) cout << line << "\n";
+            break;
+        }
+        case 0: break;
+        default: cout << "  [!] Invalid choice.\n"; break;
+        }
+    } while (choice != 0);
+}
+
 void printMainMenu() {
     cout << "\nMAIN MENU\n";
     cout << "  1. Add Medicine to Warehouse\n";
-    cout << "  2. Warehouse Management\n";
-    cout << "  3. Template Demonstration\n";
+    cout << "  2. Warehouse Management (Lab 4 & 6)\n";
+    cout << "  3. Template Demonstration (Lab 5)\n";
+    cout << "  4. File Operations (Lab 7)\n";   // <-- НОВЫЙ ПУНКТ
     cout << "  0. Exit\n";
 }
 
 int main() {
+    FileManager::logAction("Program started");
     PharmacyWarehouse warehouse("Main Pharmacy Warehouse N1");
     int choice = -1;
     do {
         printMainMenu();
         choice = readInt("Your choice: ");
 
-        switch (choice) {
+                switch (choice) {
         case 1: medicineSubMenu(warehouse);   break;
         case 2: warehouseSubMenu(warehouse);  break;
         case 3: demonstrateTemplates(warehouse); break; 
+        case 4: fileSubMenu(warehouse); break;   // <-- ВЫЗОВ ЛАБЫ 7
         case 0: cout << "\nExit. Goodbye!\n"; break;
         default: cout << "  [!] Invalid choice.\n"; break;
         }
     } while (choice != 0);
+
+    FileManager::logAction("Program finished");
 
     return 0;
 }

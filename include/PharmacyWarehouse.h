@@ -26,6 +26,8 @@ public:
     void receiveMedicine(std::string_view n, int count);
     int removeExpired();
 
+    void clear() { medicines.clear(); }
+
     void printStockReport() const;
     void printExpired() const;
     void printAvailable() const;

@@ -17,6 +17,7 @@ private:
     double viscosity;
 
 public:
+    double getViscosity() const { return viscosity; }
     explicit OintmentMedicine(const OintmentInfo& info);
     std::string getType() const override;
     std::string getActionAdvice() const override;

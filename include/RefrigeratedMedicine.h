@@ -19,6 +19,10 @@ private:
     int shelfLifeDays;
 
 public:
+
+std::string getOpeningDate() const { return openingDate; }
+int getShelfLifeDays() const { return shelfLifeDays; }
+
     explicit RefrigeratedMedicine(const RefrigeratedInfo& info);
     std::string getType() const override;
     std::string getActionAdvice() const override;
