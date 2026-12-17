@@ -1,0 +1,6 @@
+================ PHARMACY WAREHOUSE REPORT ================
+
+Warehouse: Main Pharmacy Warehouse N1
+Total items: 0
+
+--- Medicines (with identifiers) ---

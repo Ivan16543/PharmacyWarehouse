@@ -15,6 +15,7 @@
 #include "include/TemplateUtils.h"
 #include "include/FileManager.h"
 #include "exceptions/PharmacyException.h"
+#include "include/STLProcessor.h"
 
 using namespace std;
 
@@ -432,34 +433,145 @@ void fileSubMenu(PharmacyWarehouse& warehouse) {
     } while (choice != 0);
 }
 
+// ==========================================
+// МЕНЮ 5: STL (ЛАБА 8)
+// ==========================================
+void printSTLMenu() {
+    cout << "\n!STL OPERATIONS (Lab 8)!\n";
+    cout << "1. Group medicines by category (map)\n";
+    cout << "2. Unique manufacturers (set)\n";
+    cout << "3. Sort medicines by packs (vector + sort)\n";
+    cout << "4. Find medicines with packs >= min (find_if)\n";
+    cout << "5. Count medicines by category (count_if)\n";
+    cout << "6. Min and Max packs (minmax_element)\n";
+    cout << "7. Average packs\n";
+    cout << "8. Expired medicines list (list + copy_if)\n";
+    cout << "0. Back\n";
+}
+
+void stlSubMenu(const PharmacyWarehouse& warehouse) {
+    int choice = -1;
+    do {
+        printSTLMenu();
+        choice = readInt("Choice: ");
+
+        switch (choice) {
+        case 1: {
+            auto groups = STLProcessor::groupByCategory(warehouse);
+            cout << "\n--- Grouped by Category (map) ---\n";
+            if (groups.empty()) {
+                cout << "  Warehouse is empty.\n";
+                break;
+            }
+            for (const auto& [cat, vec] : groups) {
+                cout << "Category: " << cat << " (" << vec.size() << " items)\n";
+                for (const auto& m : vec) {
+                    cout << "  - " << m->getName()
+                         << " | series: " << m->getSeries()
+                         << " | packs: " << m->getPacks() << "\n";
+                }
+            }
+            break;
+        }
+        case 2: {
+            auto manufacturers = STLProcessor::getUniqueManufacturers(warehouse);
+            cout << "\n--- Unique Manufacturers (set) ---\n";
+            if (manufacturers.empty()) {
+                cout << "  None.\n";
+                break;
+            }
+            for (const auto& manuf : manufacturers) {
+                cout << "  - " << manuf << "\n";
+            }
+            break;
+        }
+        case 3: {
+            cout << "\nSort order: 1 - ascending, 2 - descending: ";
+            int order = readInt("");
+            auto sorted = STLProcessor::sortByPacks(warehouse, order == 1);
+            cout << "\n--- Sorted by Packs (vector + sort) ---\n";
+            if (sorted.empty()) {
+                cout << "  Warehouse is empty.\n";
+                break;
+            }
+            for (const auto& m : sorted) {
+                cout << "  " << m->getName() << ": " << m->getPacks() << " packs\n";
+            }
+            break;
+        }
+        case 4: {
+            int minPacks = readInt("Enter min packs: ");
+            auto found = STLProcessor::findByMinPacks(warehouse, minPacks);
+            cout << "\n--- Found " << found.size() << " items (find_if) ---\n";
+            for (const auto& m : found) {
+                cout << "  - " << m->getName() << " (" << m->getPacks() << " packs)\n";
+            }
+            break;
+        }
+        case 5: {
+            string cat = readLine("Enter category: ");
+            int count = STLProcessor::countByCategory(warehouse, cat);
+            cout << "Count for category '" << cat << "': " << count << " (count_if)\n";
+            break;
+        }
+        case 6: {
+            auto [minP, maxP] = STLProcessor::getMinMaxPacks(warehouse);
+            cout << "Min packs: " << minP << ", Max packs: " << maxP << " (minmax_element)\n";
+            break;
+        }
+        case 7: {
+            cout << "Average packs: " << STLProcessor::getAveragePacks(warehouse) << "\n";
+            break;
+        }
+        case 8: {
+            auto expired = STLProcessor::getExpiredList(warehouse);
+            cout << "\n--- Expired Medicines (list + copy_if) ---\n";
+            if (expired.empty()) {
+                cout << "  No expired medicines.\n";
+                break;
+            }
+            for (const auto& m : expired) {
+                cout << "  - " << m->getName()
+                     << " (exp: " << m->getExpiryDate() << ")\n";
+            }
+            break;
+        }
+        case 0: break;
+        default: cout << "  [!] Invalid choice.\n"; break;
+        }
+    } while (choice != 0);
+}
+
 void printMainMenu() {
     cout << "\nMAIN MENU\n";
     cout << "  1. Add Medicine to Warehouse\n";
     cout << "  2. Warehouse Management (Lab 4 & 6)\n";
     cout << "  3. Template Demonstration (Lab 5)\n";
-    cout << "  4. File Operations (Lab 7)\n";   // <-- НОВЫЙ ПУНКТ
+    cout << "  4. File Operations (Lab 7)\n";
+    cout << "  5. STL Operations (Lab 8)\n";   // <-- НОВЫЙ ПУНКТ
     cout << "  0. Exit\n";
 }
 
 int main() {
     FileManager::logAction("Program started");
+
     PharmacyWarehouse warehouse("Main Pharmacy Warehouse N1");
     int choice = -1;
     do {
         printMainMenu();
         choice = readInt("Your choice: ");
 
-                switch (choice) {
-        case 1: medicineSubMenu(warehouse);   break;
-        case 2: warehouseSubMenu(warehouse);  break;
-        case 3: demonstrateTemplates(warehouse); break; 
-        case 4: fileSubMenu(warehouse); break;   // <-- ВЫЗОВ ЛАБЫ 7
-        case 0: cout << "\nExit. Goodbye!\n"; break;
+        switch (choice) {
+        case 1: medicineSubMenu(warehouse);     break;
+        case 2: warehouseSubMenu(warehouse);    break;
+        case 3: demonstrateTemplates(warehouse);break;
+        case 4: fileSubMenu(warehouse);         break;
+        case 5: stlSubMenu(warehouse);          break;   // <-- ВЫЗОВ ЛАБЫ 8
+        case 0: cout << "\nExit. Goodbye!\n";   break;
         default: cout << "  [!] Invalid choice.\n"; break;
         }
     } while (choice != 0);
 
     FileManager::logAction("Program finished");
-
     return 0;
 }

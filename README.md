@@ -48,7 +48,7 @@
 ### Компиляция через терминал
 
 ```bash
-g++ -std=c++17 -Iinclude -Iexceptions main.cpp src/Medicine.cpp src/RefrigeratedMedicine.cpp src/OintmentMedicine.cpp src/LiquidMedicine.cpp src/PharmacyWarehouse.cpp src/FileManager.cpp -o pharmacy.exe
+g++ -std=c++17 -Iinclude -Iexceptions main.cpp src/Medicine.cpp src/RefrigeratedMedicine.cpp src/OintmentMedicine.cpp src/LiquidMedicine.cpp src/PharmacyWarehouse.cpp src/FileManager.cpp src/STLProcessor.cpp -o pharmacy.exe
 ```
 ### Запуск
 
